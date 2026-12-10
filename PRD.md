@@ -145,7 +145,7 @@ Fill in:
 
 - **Tracker name:** VibeFlow Tracker
 - **Tagline (one sentence):** A visual Kanban board that anchors every AI prompt, tool, and outcome from idea to ship.
-- **Tracker URL after deploy:** https://vibecoding-project-tracker-rutu6404-ctrl.vercel.app (will update after Vercel deploy)(Vercel will give it to you)
+- **Tracker URL after deploy:** https://vibecoding-project-tracker-five-cyan.vercel.app(will update after Vercel deploy)(Vercel will give it to you)
 
 ## 12. Out of scope (do not build)
 
