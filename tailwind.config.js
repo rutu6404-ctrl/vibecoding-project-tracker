@@ -21,9 +21,8 @@ export default {
         'due-neutral': '#A3A8A6',
       },
       fontFamily: {
-        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+        heading: ['Manrope', 'sans-serif'],
         body: ['Inter', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
       },
     },
   },

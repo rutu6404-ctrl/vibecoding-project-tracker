@@ -157,7 +157,7 @@ function TypeBadge({ type }) {
   const isBug = type === 'bug';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-mono uppercase tracking-wide border ${
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-body uppercase tracking-wide border ${
         isBug
           ? 'bg-type-bug/12 text-type-bug border-type-bug/30'
           : 'bg-type-feature/12 text-type-feature border-type-feature/30'
@@ -423,14 +423,14 @@ export default function App() {
           <h1 className="text-2xl font-semibold font-heading tracking-tight text-brand-primary">
             VibeFlow
           </h1>
-          <span className="px-2.5 py-0.5 text-xs font-mono font-medium rounded-full bg-brand-accent/15 text-brand-accent">
+          <span className="px-2.5 py-0.5 text-xs font-body font-medium rounded-full bg-brand-accent/15 text-brand-accent">
             TRACKER
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Progress Pill (M12) */}
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-card border border-[#E6E4DF] text-xs font-mono text-text-muted">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-card border border-[#E6E4DF] text-xs font-body text-text-muted">
             <span>Ship progress</span>
             <div className="w-16 h-1.5 rounded-full bg-[#E6E4DF] overflow-hidden">
               <div
@@ -453,10 +453,10 @@ export default function App() {
       {/* Deliverable Anchor Board (M11) */}
       <section className="max-w-7xl mx-auto mb-6">
         <div className="flex items-center justify-between mb-2.5">
-          <h2 className="text-[11px] font-mono uppercase tracking-wider text-text-muted">
+          <h2 className="text-[11px] font-body uppercase tracking-wider text-text-muted">
             Deliverable Anchor Board
           </h2>
-          <span className="text-[11px] font-mono text-text-muted">
+          <span className="text-[11px] font-body text-text-muted">
             {anchors.filter((a) => a.url && a.url.trim()).length} / 4 linked
           </span>
         </div>
@@ -487,14 +487,14 @@ export default function App() {
                     placeholder="Paste URL..."
                     value={anchor.url || ''}
                     onChange={(e) => handleAnchorChange(anchor.id, e.target.value)}
-                    className="w-full rounded-lg border border-[#E6E4DF] bg-surface-page px-2.5 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-muted/60 focus:outline-none focus:border-brand-accent"
+                    className="w-full rounded-lg border border-[#E6E4DF] bg-surface-page px-2.5 py-1.5 text-xs font-body text-text-primary placeholder:text-text-muted/60 focus:outline-none focus:border-brand-accent"
                   />
                   {isLinked && (
                     <a
                       href={anchor.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-2 py-1.5 rounded-lg border border-[#E6E4DF] text-xs font-mono text-brand-accent hover:bg-surface-page"
+                      className="px-2 py-1.5 rounded-lg border border-[#E6E4DF] text-xs font-body text-brand-accent hover:bg-surface-page"
                       title="Open link"
                     >
                       ↗
@@ -510,7 +510,7 @@ export default function App() {
       {/* Drivers Filter Strip & Search (M7 + M12) */}
       <section className="max-w-7xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono uppercase tracking-wider text-text-muted mr-1">
+          <span className="text-xs font-body uppercase tracking-wider text-text-muted mr-1">
             Drivers:
           </span>
           <button
@@ -539,7 +539,7 @@ export default function App() {
                 }`}
               >
                 <span
-                  className={`w-5 h-5 rounded-full font-mono text-[10px] font-semibold flex items-center justify-center ${
+                  className={`w-5 h-5 rounded-full font-body text-[10px] font-semibold flex items-center justify-center ${
                     isSelected
                       ? 'bg-[#F8F7F4]/20 text-[#F8F7F4]'
                       : 'bg-brand-accent/15 text-brand-accent'
@@ -548,7 +548,7 @@ export default function App() {
                   {getInitials(member)}
                 </span>
                 <span className="font-medium">{member}</span>
-                <span className="font-mono text-[11px] opacity-75">({activeCount})</span>
+                <span className="font-body text-[11px] opacity-75">({activeCount})</span>
               </button>
             );
           })}
@@ -586,7 +586,7 @@ export default function App() {
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-text-primary">
                   {stage.label}
                 </h2>
-                <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-surface-card text-text-muted border border-[#E6E4DF]">
+                <span className="text-xs font-body px-2 py-0.5 rounded-md bg-surface-card text-text-muted border border-[#E6E4DF]">
                   {columnTasks.length}
                 </span>
               </div>
@@ -616,7 +616,7 @@ export default function App() {
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                           <TypeBadge type={task.type} />
                           <span
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded-md border ${dueInfo.badgeClass}`}
+                            className={`text-[10px] font-body px-2 py-0.5 rounded-md border ${dueInfo.badgeClass}`}
                           >
                             {dueInfo.label}
                           </span>
@@ -637,13 +637,13 @@ export default function App() {
                           <button
                             type="button"
                             onClick={(e) => handleCopyContext(e, task)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-page border border-[#E6E4DF] text-[11px] font-mono text-text-primary hover:border-brand-accent hover:text-brand-accent transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-page border border-[#E6E4DF] text-[11px] font-body text-text-primary hover:border-brand-accent hover:text-brand-accent transition-colors cursor-pointer"
                           >
                             <span>⧉</span>
                             <span>Copy Context</span>
                           </button>
                           {task.contextTool && (
-                            <span className="text-[10px] font-mono text-text-muted">
+                            <span className="text-[10px] font-body text-text-muted">
                               via {task.contextTool}
                             </span>
                           )}
@@ -655,7 +655,7 @@ export default function App() {
                           className="pt-2.5 border-t border-[#F0EEE9] flex items-center justify-between gap-2"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-6 h-6 shrink-0 rounded-full bg-brand-primary text-[#F8F7F4] font-mono text-[10px] font-semibold flex items-center justify-center">
+                            <span className="w-6 h-6 shrink-0 rounded-full bg-brand-primary text-[#F8F7F4] font-body text-[10px] font-semibold flex items-center justify-center">
                               {getInitials(task.assignee)}
                             </span>
                             <span className="text-xs font-medium text-text-primary truncate">
@@ -667,7 +667,7 @@ export default function App() {
                             aria-label="Hand off task"
                             value={task.assignee}
                             onChange={(e) => handleQuickHandoff(e, task.id, e.target.value)}
-                            className="text-[11px] font-mono bg-surface-page border border-[#D5D2CA] rounded-md px-1.5 py-1 text-text-muted hover:text-text-primary focus:outline-none cursor-pointer"
+                            className="text-[11px] font-body bg-surface-page border border-[#D5D2CA] rounded-md px-1.5 py-1 text-text-muted hover:text-text-primary focus:outline-none cursor-pointer"
                             title="Hand off to..."
                           >
                             {TEAM.map((member) => (
@@ -804,7 +804,7 @@ export default function App() {
                     <label className="text-xs font-semibold text-text-primary">
                       Prompt Context (Markdown)
                     </label>
-                    <span className="text-[11px] font-mono text-text-muted">
+                    <span className="text-[11px] font-body text-text-muted">
                       · last updated {formatRelativeTime(formData.contextUpdatedAt)}
                     </span>
                   </div>
@@ -812,7 +812,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleCopyContext(null, formData)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-accent/15 text-brand-accent text-xs font-mono font-medium hover:bg-brand-accent/25 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-accent/15 text-brand-accent text-xs font-body font-medium hover:bg-brand-accent/25 transition-colors cursor-pointer"
                   >
                     <span>⧉</span>
                     <span>Copy Context</span>
@@ -829,7 +829,7 @@ export default function App() {
                       contextUpdatedAt: new Date().toISOString(),
                     })
                   }
-                  className="w-full rounded-lg border border-[#D5D2CA] bg-surface-page px-3 py-2 text-xs font-mono text-text-primary leading-relaxed focus:outline-none focus:border-brand-accent"
+                  className="w-full rounded-lg border border-[#D5D2CA] bg-surface-page px-3 py-2 text-xs font-body text-text-primary leading-relaxed focus:outline-none focus:border-brand-accent"
                 />
 
                 <div className="mt-2 flex items-center justify-between gap-3">
