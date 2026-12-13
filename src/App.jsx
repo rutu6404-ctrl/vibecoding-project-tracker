@@ -4,10 +4,10 @@ const TEAM = ['Rutuja Deshpande', 'Gemini', 'GitHub Copilot', 'DeepSite'];
 const AI_TOOLS = ['Claude', 'ChatGPT', 'Cursor', 'Lovable', 'Replit', 'Other'];
 
 const STAGES = [
-  { id: 'todo', label: 'To Do', dot: 'bg-[#8EB03E]', badge: 'bg-[#D8E8A8]/65 text-[#2C3614]' },
-  { id: 'in-progress', label: 'In Progress', dot: 'bg-[#6F75C9]', badge: 'bg-[#B8BCE8]/55 text-[#2E336B]' },
-  { id: 'review', label: 'Review', dot: 'bg-[#C49A3B]', badge: 'bg-[#E9D7A5]/65 text-[#5C4410]' },
-  { id: 'done', label: 'Done', dot: 'bg-[#6B8F71]', badge: 'bg-[#6B8F71]/25 text-[#25422B]' },
+  { id: 'todo', label: 'To Do', dot: 'bg-[#94A3B8]', badge: 'bg-[#94A3B8]/20 text-[#334155]' },
+  { id: 'in-progress', label: 'In Progress', dot: 'bg-[#E11D48]', badge: 'bg-[#FFE4E6] text-[#9F1239]' },
+  { id: 'review', label: 'Review', dot: 'bg-[#D97706]', badge: 'bg-[#FEF3C7] text-[#92400E]' },
+  { id: 'done', label: 'Done', dot: 'bg-[#10B981]', badge: 'bg-[#D1FAE5] text-[#065F46]' },
 ];
 
 const WIN_MESSAGES = [
@@ -58,7 +58,7 @@ function buildInitialTasks() {
       contextTool: 'Gemini',
       contextUpdatedAt: new Date(Date.now() - 86400000).toISOString(),
       handoffHistory: ['Rutuja Deshpande', 'Gemini'],
-      decisions: ['Used weighted momentum scoring so in-progress work reflects real progress.'],
+      decisions: ['Aligned momentum bar colors with the crimson & charcoal ladybug palette.'],
     },
     {
       id: 'task-2',
@@ -107,18 +107,18 @@ function buildInitialTasks() {
     },
     {
       id: 'task-5',
-      title: 'Add expandable sidebar navigation with clear section titles',
-      description: 'Support both labeled expanded mode and compact collapsed icon mode.',
+      title: 'Lock board layout when expanding left sidebar',
+      description: 'Ensure expanding/collapsing the left sidebar never shifts or resizes board columns.',
       type: 'bug',
       status: 'review',
       assignee: 'Gemini',
       dueDate: getOffsetDateIso(1),
       createdDate: getOffsetDateIso(-1),
-      context: `## Context\n**Background**\nUsers want clear section headings in the sidebar plus the option to collapse it for more board space.\n\n**Constraints**\n- Keep section titles legible and provide tooltips when collapsed\n\n**Tried so far**\n- Built smooth width transition with collapse/expand toggle button\n\n**Pick up**\nVerify responsive behavior on laptop screens.`,
+      context: `## Context\n**Background**\nExpanding an inline sidebar pushes Kanban columns sideways.\n\n**Constraints**\n- Reserve fixed rail margin and overlay expanded sidebar smoothly\n\n**Tried so far**\n- Implemented overlay drawer transition with unified rounded icon system\n\n**Pick up**\nVerify keyboard focus and hover states.`,
       contextTool: 'Claude',
       contextUpdatedAt: new Date(Date.now() - 1800000).toISOString(),
       handoffHistory: ['Rutuja Deshpande', 'Gemini'],
-      decisions: ['Added collapsible toggle so users get both discoverability and screen space.'],
+      decisions: ['Overlay expansion preserves spatial memory of cards on the board.'],
     },
     {
       id: 'task-6',
@@ -168,8 +168,8 @@ function buildInitialTasks() {
   ];
 }
 
-const TASKS_STORAGE_KEY = 'vibeflow_tasks_v4';
-const ANCHORS_STORAGE_KEY = 'vibeflow_anchors_v4';
+const TASKS_STORAGE_KEY = 'vibeflow_tasks_v5';
+const ANCHORS_STORAGE_KEY = 'vibeflow_anchors_v5';
 
 function getInitials(name) {
   return name
@@ -199,7 +199,7 @@ function getContextScore(contextText = '') {
   return score;
 }
 
-function getPipPromptCoachTip(contextText = '', tool = 'your AI') {
+function getCoachTip(contextText = '', tool = 'your AI') {
   const text = contextText.toLowerCase();
   const hasBg = text.includes('**background**') && !text.includes('what are we building or fixing');
   const hasConstraints = text.includes('**constraints**') && text.length > 140;
@@ -216,10 +216,10 @@ function getPipPromptCoachTip(contextText = '', tool = 'your AI') {
 function getDueState(task, isNight) {
   if (task.status === 'done') {
     return {
-      label: 'Shipped ✓',
+      label: 'Shipped',
       badgeClass: isNight
-        ? 'bg-[#6B8F71]/25 text-[#A8D5B0] border-[#6B8F71]/40'
-        : 'bg-[#D8E8A8]/65 text-[#2C3614] border-[#B8CE7A]',
+        ? 'bg-[#10B981]/20 text-[#6EE7B7] border-[#10B981]/35'
+        : 'bg-[#D1FAE5] text-[#065F46] border-[#A7F3D0]',
     };
   }
   if (!task.dueDate) {
@@ -239,22 +239,22 @@ function getDueState(task, isNight) {
   if (diffDays < 0) {
     return {
       label: `Overdue · ${task.dueDate}`,
-      badgeClass: 'bg-[#C25959]/20 text-[#E07A7A] border-[#C25959]/40',
+      badgeClass: 'bg-[#FFE4E6] text-[#9F1239] border-[#FECDD3]',
     };
   }
   if (diffDays <= 1) {
     return {
       label: diffDays === 0 ? 'Due today' : 'Due tomorrow',
       badgeClass: isNight
-        ? 'bg-[#D4A359]/25 text-[#F0C987] border-[#D4A359]/40'
-        : 'bg-[#D4A359]/25 text-[#875B14] border-[#D4A359]/45',
+        ? 'bg-[#F59E0B]/20 text-[#FCD34D] border-[#F59E0B]/35'
+        : 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
     };
   }
   return {
     label: task.dueDate,
     badgeClass: isNight
-      ? 'bg-[#B8BCE8]/20 text-[#C9CCF2] border-[#B8BCE8]/30'
-      : 'bg-[#B8BCE8]/35 text-[#3B4080] border-[#9DA2DC]/50',
+      ? 'bg-white/10 text-gray-300 border-white/10'
+      : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]',
   };
 }
 
@@ -270,40 +270,200 @@ function getNext7Days() {
   return days;
 }
 
-// Cuter Faceted Two-Tone Origami Bird SVG (Sweet proportions, crest, eye dot & rosy cheek)
-function PipOrigamiBird({ className = 'w-8 h-8', flapping = false }) {
+// Unified Soft-Curved Vector Icon System (1.75px rounded strokes, consistent geometry)
+function Icon({ name, className = 'w-4 h-4' }) {
+  const props = {
+    className,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.85',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+  };
+
+  switch (name) {
+    case 'board':
+      return (
+        <svg {...props}>
+          <rect x="3" y="4" width="5" height="16" rx="1.5" />
+          <rect x="10" y="4" width="5" height="11" rx="1.5" />
+          <rect x="17" y="4" width="4" height="14" rx="1.5" />
+        </svg>
+      );
+    case 'calendar':
+      return (
+        <svg {...props}>
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </svg>
+      );
+    case 'layers':
+      return (
+        <svg {...props}>
+          <path d="M12 3L3 8l9 5 9-5-9-5z" />
+          <path d="M3 13l9 5 9-5" />
+        </svg>
+      );
+    case 'sparkles':
+      return (
+        <svg {...props}>
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
+        </svg>
+      );
+    case 'bug':
+      return (
+        <svg {...props}>
+          <rect x="7" y="8" width="10" height="11" rx="5" />
+          <path d="M9 8V6a3 3 0 016 0v2M4 11h3M17 11h3M4 16h3M17 16h3" />
+        </svg>
+      );
+    case 'focus':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case 'volume':
+      return (
+        <svg {...props}>
+          <path d="M11 5L6 9H3v6h3l5 4V5z" />
+          <path d="M15.5 8.5a5 5 0 010 7" />
+        </svg>
+      );
+    case 'mute':
+      return (
+        <svg {...props}>
+          <path d="M11 5L6 9H3v6h3l5 4V5z" />
+          <path d="M21 9l-6 6M15 9l6 6" />
+        </svg>
+      );
+    case 'sun':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
+        </svg>
+      );
+    case 'moon':
+      return (
+        <svg {...props}>
+          <path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z" />
+        </svg>
+      );
+    case 'copy':
+      return (
+        <svg {...props}>
+          <rect x="9" y="9" width="11" height="11" rx="2.5" />
+          <path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" />
+        </svg>
+      );
+    case 'check':
+      return (
+        <svg {...props}>
+          <path d="M5 12.5l4.5 4.5L19 7" />
+        </svg>
+      );
+    case 'plus':
+      return (
+        <svg {...props}>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      );
+    case 'search':
+      return (
+        <svg {...props}>
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+      );
+    case 'chevronsLeft':
+      return (
+        <svg {...props}>
+          <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
+        </svg>
+      );
+    case 'chevronsRight':
+      return (
+        <svg {...props}>
+          <path d="M13 17l5-5-5-5M6 17l5-5-5-5" />
+        </svg>
+      );
+    case 'arrowUpRight':
+      return (
+        <svg {...props}>
+          <path d="M7 17L17 7M8 7h9v9" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+// Cute 3D Shaded Ladybug Companion ("Dot") with Glossy Shell, Specular Highlight & Translucent Wings
+function Cute3DLadybug({ className = 'w-9 h-9', flying = false }) {
+  const uid = useRef(`bug-${Math.random().toString(36).slice(2, 7)}`).current;
   return (
-    <svg
-      className={className}
-      viewBox="0 0 64 64"
-      fill="none"
-      stroke="#23252A"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {/* Back Wing (Soft Ice Blue) */}
-      <polygon points="36,35 55,32 45,43" fill="#B5E3FA" />
-      {/* Tail Feather (Cerulean Blue) */}
-      <polygon points="27,42 45,56 50,51 34,37" fill="#1890C4" />
-      {/* Cute Folded Crest Feather */}
-      <polygon points="16,12 20,6 23,13" fill="#B5E3FA" />
-      {/* Sweet Rounded Origami Head & Beak */}
-      <polygon points="6,19 12,12 22,12 23,21 13,22" fill="#9FD8F7" />
-      {/* Tiny Cute Beak Tip */}
-      <polygon points="4,20 9,17 9,22" fill="#F4A261" />
-      {/* Cozy Origami Chest & Body */}
-      <polygon points="13,22 23,21 29,31 18,38" fill="#1890C4" />
-      {/* Lower Belly Facet */}
-      <polygon points="18,38 29,31 35,38 27,43" fill="#1176A3" />
-      {/* Cute Eye Dot & Rosy Cheek */}
-      <circle cx="15.5" cy="16.5" r="1.7" fill="#23252A" stroke="none" />
-      <circle cx="18.5" cy="19.2" r="2.1" fill="#F4978E" stroke="none" opacity="0.85" />
-      {/* Front Folded Wing Group (Flaps gently in flight) */}
-      <g className={flapping ? 'animate-pip-wing' : ''}>
-        <polygon points="19,35 38,20 43,35 34,36" fill="#A6DDF8" />
-        <polygon points="38,20 56,22 48,35 43,35" fill="#1890C4" />
-      </g>
+    <svg className={className} viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id={`${uid}-shell`} cx="36%" cy="28%" r="68%">
+          <stop offset="0%" stopColor="#FF6B8B" />
+          <stop offset="45%" stopColor="#E11D48" />
+          <stop offset="100%" stopColor="#881337" />
+        </radialGradient>
+        <radialGradient id={`${uid}-head`} cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stopColor="#4B5563" />
+          <stop offset="100%" stopColor="#111827" />
+        </radialGradient>
+      </defs>
+
+      {/* Soft 3D Ground/Air Drop Shadow */}
+      <ellipse cx="32" cy="56" rx="14" ry="4" fill="#000000" opacity="0.14" />
+
+      {/* Cute Antennae */}
+      <path d="M27 16C25 11 21 10 19 11" stroke="#1F2937" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="19" cy="11" r="1.8" fill="#E11D48" />
+      <path d="M37 16C39 11 43 10 45 11" stroke="#1F2937" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="45" cy="11" r="1.8" fill="#E11D48" />
+
+      {/* Little Rounded Feet */}
+      <path d="M16 30L11 28M15 38L10 39M18 46L13 49M48 30L53 28M49 38L54 39M46 46L51 49" stroke="#1F2937" strokeWidth="2.4" strokeLinecap="round" />
+
+      {/* 3D Head */}
+      <ellipse cx="32" cy="19" rx="10" ry="7.5" fill={`url(#${uid}-head)`} />
+      {/* Cute Eyes & Rosy Cheeks */}
+      <circle cx="28.2" cy="17.5" r="2.1" fill="#FFFFFF" />
+      <circle cx="28.5" cy="17.5" r="1" fill="#111827" />
+      <circle cx="35.8" cy="17.5" r="2.1" fill="#FFFFFF" />
+      <circle cx="35.5" cy="17.5" r="1" fill="#111827" />
+      <ellipse cx="25.5" cy="20.2" rx="1.8" ry="1.1" fill="#FDA4AF" opacity="0.8" />
+      <ellipse cx="38.5" cy="20.2" rx="1.8" ry="1.1" fill="#FDA4AF" opacity="0.8" />
+
+      {/* Translucent Fluttering Inner Wings (Visible when flying) */}
+      {flying && (
+        <g className="animate-bug-wing">
+          <ellipse cx="17" cy="34" rx="11" ry="5.5" transform="rotate(-24 17 34)" fill="#FFE4E6" fillOpacity="0.85" stroke="#FDA4AF" strokeWidth="1.2" />
+          <ellipse cx="47" cy="34" rx="11" ry="5.5" transform="rotate(24 47 34)" fill="#FFE4E6" fillOpacity="0.85" stroke="#FDA4AF" strokeWidth="1.2" />
+        </g>
+      )}
+
+      {/* 3D Glossy Crimson Dome Shell */}
+      <ellipse cx="32" cy="36" rx="16.5" ry="17.5" fill={`url(#${uid}-shell)`} />
+
+      {/* Center Wing Seam */}
+      <path d="M32 20V53" stroke="#4C0519" strokeWidth="2" strokeLinecap="round" />
+
+      {/* Classic Ladybug Spots */}
+      <circle cx="24" cy="30" r="2.8" fill="#1F2937" />
+      <circle cx="40" cy="30" r="2.8" fill="#1F2937" />
+      <circle cx="22.5" cy="40" r="3.1" fill="#1F2937" />
+      <circle cx="41.5" cy="40" r="3.1" fill="#1F2937" />
+      <circle cx="27" cy="48" r="2.1" fill="#1F2937" />
+      <circle cx="37" cy="48" r="2.1" fill="#1F2937" />
+
+      {/* 3D Specular Glass Highlight on Top-Left of Shell */}
+      <ellipse cx="25" cy="26" rx="5.5" ry="2.8" transform="rotate(-32 25 26)" fill="#FFFFFF" opacity="0.45" />
     </svg>
   );
 }
@@ -312,16 +472,17 @@ function TypeBadge({ type, isNight }) {
   const isBug = type === 'bug';
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
         isBug
           ? isNight
-            ? 'bg-[#C86D51]/20 text-[#F29D83] border-[#C86D51]/35'
-            : 'bg-[#C86D51]/12 text-[#B35336] border-[#C86D51]/30'
+            ? 'bg-[#E11D48]/20 text-[#FDA4AF] border-[#E11D48]/35'
+            : 'bg-[#FFE4E6] text-[#9F1239] border-[#FECDD3]'
           : isNight
-          ? 'bg-[#4F7CAC]/25 text-[#9CC4EE] border-[#4F7CAC]/40'
-          : 'bg-[#4F7CAC]/12 text-[#3B6591] border-[#4F7CAC]/30'
+          ? 'bg-white/10 text-gray-200 border-white/15'
+          : 'bg-[#F1F5F9] text-[#334155] border-[#E2E8F0]'
       }`}
     >
+      <Icon name={isBug ? 'bug' : 'sparkles'} className="w-3 h-3" />
       {isBug ? 'Bug' : 'Feature'}
     </span>
   );
@@ -346,7 +507,7 @@ export default function App() {
     }
   });
 
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [viewMode, setViewMode] = useState('board');
   const [atmosphere, setAtmosphere] = useState('daylight');
   const [focusMode, setFocusMode] = useState(false);
@@ -362,11 +523,11 @@ export default function App() {
   const [celebrateTaskId, setCelebrateTaskId] = useState(null);
   const [newDecision, setNewDecision] = useState('');
 
-  // Pure Origami Bird Flight State (NO text box attached)
-  const [pipFlight, setPipFlight] = useState(null);
+  // Upright Circular Ladybug Flight State
+  const [bugFlight, setBugFlight] = useState(null);
 
-  // Cute Bird Voice & Ambient Audio ('off' | 'bird' | 'ambient')
-  const [soundMode, setSoundMode] = useState('bird');
+  // Cute Ladybug Chirp Voice & Ambient Audio ('chirp' | 'ambient' | 'off')
+  const [soundMode, setSoundMode] = useState('chirp');
   const audioCtxRef = useRef(null);
   const ambientNodesRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -414,63 +575,38 @@ export default function App() {
     return audioCtxRef.current;
   };
 
-  // Cute Synthesized Bird Chirp / Happy Songbird Melody
-  const playBirdVoice = (type = 'chirp') => {
+  const playLadybugVoice = (type = 'chirp') => {
     if (soundMode === 'off') return;
     const ctx = ensureAudioContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
+    const notes =
+      type === 'victory'
+        ? [
+            { start: 0.0, f1: 1400, f2: 2050, dur: 0.1 },
+            { start: 0.12, f1: 1650, f2: 2350, dur: 0.1 },
+            { start: 0.25, f1: 1950, f2: 2750, dur: 0.15 },
+          ]
+        : [
+            { start: 0.0, f1: 1500, f2: 2250, dur: 0.09 },
+            { start: 0.11, f1: 1750, f2: 2550, dur: 0.1 },
+          ];
 
-    if (type === 'victory') {
-      // Happy 4-chirp celebratory songbird melody
-      const chirps = [
-        { start: 0.0, f1: 1450, f2: 2150, dur: 0.11 },
-        { start: 0.13, f1: 1650, f2: 2450, dur: 0.11 },
-        { start: 0.27, f1: 1900, f2: 2800, dur: 0.13 },
-        { start: 0.43, f1: 2200, f2: 3100, dur: 0.18 },
-      ];
-      chirps.forEach((c) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(c.f1, now + c.start);
-        osc.frequency.exponentialRampToValueAtTime(c.f2, now + c.start + c.dur * 0.7);
-        osc.frequency.exponentialRampToValueAtTime(c.f1 * 1.1, now + c.start + c.dur);
-
-        gain.gain.setValueAtTime(0.0001, now + c.start);
-        gain.gain.exponentialRampToValueAtTime(0.055, now + c.start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + c.start + c.dur);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + c.start);
-        osc.stop(now + c.start + c.dur + 0.02);
-      });
-    } else {
-      // Cute double "tweet-tweet!" chirp
-      const tweets = [
-        { start: 0.0, f1: 1550, f2: 2350, dur: 0.095 },
-        { start: 0.12, f1: 1750, f2: 2650, dur: 0.11 },
-      ];
-      tweets.forEach((t) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(t.f1, now + t.start);
-        osc.frequency.exponentialRampToValueAtTime(t.f2, now + t.start + t.dur * 0.65);
-        osc.frequency.exponentialRampToValueAtTime(t.f1 * 1.05, now + t.start + t.dur);
-
-        gain.gain.setValueAtTime(0.0001, now + t.start);
-        gain.gain.exponentialRampToValueAtTime(0.048, now + t.start + 0.018);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + t.start + t.dur);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + t.start);
-        osc.stop(now + t.start + t.dur + 0.02);
-      });
-    }
+    notes.forEach((n) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(n.f1, now + n.start);
+      osc.frequency.exponentialRampToValueAtTime(n.f2, now + n.start + n.dur * 0.7);
+      gain.gain.setValueAtTime(0.0001, now + n.start);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + n.start + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.start);
+      osc.stop(now + n.start + n.dur + 0.02);
+    });
   };
 
   useEffect(() => {
@@ -482,7 +618,7 @@ export default function App() {
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(340, ctx.currentTime);
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      masterGain.gain.exponentialRampToValueAtTime(0.026, ctx.currentTime + 1.2);
+      masterGain.gain.exponentialRampToValueAtTime(0.025, ctx.currentTime + 1.2);
 
       const freqs = [174.61, 220.0, 261.63];
       const oscs = freqs.map((f) => {
@@ -513,13 +649,13 @@ export default function App() {
     }
   }, [soundMode]);
 
-  const triggerPipFlight = (mode = 'soar') => {
+  const triggerLadybugCircleFlight = (voiceType = 'chirp') => {
     const flightKey = Date.now();
-    setPipFlight({ mode, key: flightKey });
-    playBirdVoice(mode === 'victory' ? 'victory' : 'chirp');
+    setBugFlight({ key: flightKey });
+    playLadybugVoice(voiceType);
     setTimeout(() => {
-      setPipFlight((curr) => (curr?.key === flightKey ? null : curr));
-    }, 1800);
+      setBugFlight((curr) => (curr?.key === flightKey ? null : curr));
+    }, 1900);
   };
 
   useEffect(() => {
@@ -568,7 +704,7 @@ export default function App() {
     setFilterType('ALL');
     setSearchQuery('');
     setFocusMode(false);
-    triggerPipFlight('soar');
+    triggerLadybugCircleFlight('chirp');
     showToast('Demo workspace restored (8 tasks).');
   };
 
@@ -605,7 +741,7 @@ export default function App() {
       await navigator.clipboard.writeText(buildPromptMarkdown(taskObj));
       setCopiedId(idKey);
       setTimeout(() => setCopiedId(null), 1600);
-      triggerPipFlight('soar');
+      triggerLadybugCircleFlight('chirp');
       showToast('Context copied — paste straight into your AI chat.');
     } catch {
       showToast('Clipboard blocked by browser.');
@@ -701,7 +837,7 @@ export default function App() {
       if (formData.status === 'done') {
         setCelebrateTaskId(editingTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
-        triggerPipFlight('victory');
+        triggerLadybugCircleFlight('victory');
       }
     } else {
       const newTask = {
@@ -720,7 +856,7 @@ export default function App() {
         decisions: formData.decisions || [],
       };
       setTasks((prev) => [newTask, ...prev]);
-      triggerPipFlight('soar');
+      triggerLadybugCircleFlight('chirp');
     }
     closeModal();
   };
@@ -748,7 +884,7 @@ export default function App() {
         return { ...t, assignee: newAssignee, handoffHistory: updatedTrail };
       })
     );
-    triggerPipFlight('soar');
+    triggerLadybugCircleFlight('chirp');
     showToast(`Handed off to ${newAssignee}`);
   };
 
@@ -772,11 +908,11 @@ export default function App() {
         setCelebrateTaskId(draggedTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
         const msg = WIN_MESSAGES[Math.floor(Math.random() * WIN_MESSAGES.length)];
-        triggerPipFlight('victory');
+        triggerLadybugCircleFlight('victory');
         showToast(msg);
       } else {
         const label = STAGES.find((s) => s.id === targetStageId)?.label || targetStageId;
-        playBirdVoice('chirp');
+        playLadybugVoice('chirp');
         showToast(`Moved to ${label}`);
       }
     }
@@ -785,13 +921,13 @@ export default function App() {
   };
 
   const cycleSoundMode = () => {
-    const order = ['bird', 'ambient', 'off'];
+    const order = ['chirp', 'ambient', 'off'];
     const next = order[(order.indexOf(soundMode) + 1) % order.length];
     setSoundMode(next);
     if (next !== 'off') {
       setTimeout(() => {
         const ctx = ensureAudioContext();
-        if (ctx) playBirdVoice('chirp');
+        if (ctx) playLadybugVoice('chirp');
       }, 60);
     }
   };
@@ -816,11 +952,6 @@ export default function App() {
   }, 0);
   const momentumPct = tasks.length ? Math.round((weightedPoints / tasks.length) * 100) : 0;
 
-  const spotlightTask =
-    tasks.find((t) => t.status === 'in-progress') ||
-    tasks.find((t) => t.status === 'review') ||
-    tasks.find((t) => t.status === 'todo');
-
   const next7Days = getNext7Days();
   const glassClass = isNight ? 'glass-surface-night' : 'glass-surface-day';
   const cardClass = isNight ? 'task-card-night' : 'task-card-day';
@@ -832,14 +963,10 @@ export default function App() {
 
   return (
     <div className={`${isNight ? 'theme-twilight' : 'theme-daylight'} min-h-screen font-body p-4 sm:p-6 transition-colors duration-300`}>
-      {/* PURE CUTE ORIGAMI BIRD FLIGHT (Zero text box attached) */}
-      {pipFlight && (
-        <div
-          key={pipFlight.key}
-          aria-hidden="true"
-          className={pipFlight.mode === 'victory' ? 'animate-pip-loop-pure' : 'animate-pip-soar-pure'}
-        >
-          <PipOrigamiBird className="w-14 h-14 drop-shadow-md" flapping={true} />
+      {/* UPRIGHT CIRCULAR 3D LADYBUG FLIGHT */}
+      {bugFlight && (
+        <div key={bugFlight.key} aria-hidden="true" className="animate-bug-circle">
+          <Cute3DLadybug className="w-14 h-14 drop-shadow-lg" flying={true} />
         </div>
       )}
 
@@ -851,7 +978,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleUndoDelete}
-              className="px-2.5 py-0.5 rounded-full bg-[#D8E8A8] text-[#1E2025] font-bold hover:opacity-90 cursor-pointer"
+              className="px-2.5 py-0.5 rounded-full bg-[#FFE4E6] text-[#9F1239] font-bold hover:opacity-90 cursor-pointer"
             >
               Undo
             </button>
@@ -859,26 +986,27 @@ export default function App() {
         </div>
       )}
 
-      <div className="max-w-[1480px] mx-auto flex flex-col lg:flex-row gap-5">
-        {/* EXPANDABLE & COLLAPSIBLE LEFT NAVIGATION SIDEBAR */}
+      {/* Fixed-Margin Container so Expanding Sidebar NEVER Shifts the Board */}
+      <div className="max-w-[1480px] mx-auto relative lg:pl-24">
+        {/* EXPANDABLE OVERLAY SIDEBAR (Board width stays 100% constant) */}
         <aside
-          className={`${glassClass} shrink-0 rounded-[26px] p-4 flex flex-col justify-between gap-6 transition-all duration-300 ${
-            sidebarExpanded ? 'lg:w-64' : 'lg:w-20'
+          className={`${glassClass} rounded-[26px] p-3.5 mb-5 lg:mb-0 lg:fixed lg:top-6 lg:left-6 lg:bottom-6 lg:z-40 flex flex-col justify-between transition-all duration-300 ${
+            sidebarExpanded ? 'lg:w-64 shadow-2xl' : 'lg:w-20'
           }`}
         >
           <div className="space-y-5">
-            {/* Top Brand + Cute Pip Bird + Expand/Collapse Button */}
+            {/* Top Brand + 3D Ladybug + Expand/Collapse Button */}
             <div className={`flex items-center ${sidebarExpanded ? 'justify-between px-1.5' : 'flex-col gap-2'} pt-1`}>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => triggerPipFlight('soar')}
-                  title="Click Pip to chirp & fly across the board!"
-                  className={`p-1 rounded-full transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
+                  onClick={() => triggerLadybugCircleFlight('chirp')}
+                  title="Click Dot to chirp & fly in a circle!"
+                  className={`p-0.5 rounded-full transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
                     isNight ? 'hover:bg-white/10' : 'hover:bg-black/5'
                   }`}
                 >
-                  <PipOrigamiBird className="w-8 h-8 animate-pip-idle" />
+                  <Cute3DLadybug className="w-9 h-9 animate-bug-idle" />
                 </button>
                 {sidebarExpanded && (
                   <span className={`text-lg font-bold font-heading tracking-tight ${primaryText}`}>
@@ -892,13 +1020,13 @@ export default function App() {
                 onClick={() => setSidebarExpanded((prev) => !prev)}
                 title={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar with titles'}
                 aria-label={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-                className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition-colors cursor-pointer ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                   isNight
                     ? 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white'
                     : 'bg-black/5 text-[#5A5E69] hover:bg-black/10 hover:text-[#1E2025]'
                 }`}
               >
-                {sidebarExpanded ? '«' : '»'}
+                <Icon name={sidebarExpanded ? 'chevronsLeft' : 'chevronsRight'} className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -925,7 +1053,7 @@ export default function App() {
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>⊞</span>
+                    <Icon name="board" className="w-4 h-4 shrink-0" />
                     {sidebarExpanded && <span>Kanban Board</span>}
                   </span>
                   {sidebarExpanded && <span className="text-[11px] opacity-75">{tasks.length}</span>}
@@ -944,7 +1072,7 @@ export default function App() {
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>📅</span>
+                    <Icon name="calendar" className="w-4 h-4 shrink-0" />
                     {sidebarExpanded && <span>7-Day Timeline</span>}
                   </span>
                   {sidebarExpanded && <span className="text-[11px] opacity-75">Week</span>}
@@ -975,7 +1103,7 @@ export default function App() {
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>◈</span>
+                    <Icon name="layers" className="w-4 h-4 shrink-0" />
                     {sidebarExpanded && <span>All Items</span>}
                   </span>
                   {sidebarExpanded && <span className="text-[11px] opacity-75">{tasks.length}</span>}
@@ -989,12 +1117,12 @@ export default function App() {
                     sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
                   } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                     filterType === 'feature'
-                      ? 'bg-[#4F7CAC] text-white'
+                      ? 'bg-[#23252A] text-white'
                       : `${primaryText} hover:bg-black/5`
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>✦</span>
+                    <Icon name="sparkles" className="w-4 h-4 shrink-0" />
                     {sidebarExpanded && <span>Features</span>}
                   </span>
                   {sidebarExpanded && <span className="text-[11px] opacity-75">{featureCount}</span>}
@@ -1008,12 +1136,12 @@ export default function App() {
                     sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
                   } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                     filterType === 'bug'
-                      ? 'bg-[#C86D51] text-white'
+                      ? 'bg-[#E11D48] text-white'
                       : `${primaryText} hover:bg-black/5`
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>⚑</span>
+                    <Icon name="bug" className="w-4 h-4 shrink-0" />
                     {sidebarExpanded && <span>Bugs</span>}
                   </span>
                   {sidebarExpanded && <span className="text-[11px] opacity-75">{bugCount}</span>}
@@ -1021,11 +1149,11 @@ export default function App() {
               </div>
             </div>
 
-            {/* Section 3: Environment & Voice */}
+            {/* Section 3: Environment & Sound */}
             <div>
               {sidebarExpanded ? (
                 <div className={`px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
-                  Environment &amp; Voice
+                  Environment &amp; Sound
                 </div>
               ) : (
                 <div className={`h-px my-2 mx-2 ${isNight ? 'bg-white/10' : 'bg-black/10'}`} />
@@ -1039,38 +1167,38 @@ export default function App() {
                     sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
                   } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                     focusMode
-                      ? 'bg-[#6B8F71] text-white'
+                      ? 'bg-[#E11D48] text-white'
                       : `${primaryText} hover:bg-black/5`
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>◎</span>
+                    <Icon name="focus" className="w-4 h-4 shrink-0" />
                     {sidebarExpanded && <span>Focus Mode</span>}
                   </span>
                   {sidebarExpanded && (
-                    <span className="text-[10px] opacity-75">{focusMode ? 'ON' : 'F'}</span>
+                    <span className="text-[10px] opacity-80">{focusMode ? 'ON' : 'F'}</span>
                   )}
                 </button>
 
                 <button
                   type="button"
                   onClick={cycleSoundMode}
-                  title={`Pip Voice & Audio: ${soundMode}`}
+                  title={`Audio: ${soundMode}`}
                   className={`w-full flex items-center ${
                     sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
                   } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                     soundMode !== 'off'
-                      ? 'bg-[#1890C4] text-white'
+                      ? 'bg-[#23252A] text-white'
                       : `${primaryText} hover:bg-black/5`
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>{soundMode === 'off' ? '🔇' : soundMode === 'bird' ? '🐦' : '🎵'}</span>
-                    {sidebarExpanded && <span>Pip Voice</span>}
+                    <Icon name={soundMode === 'off' ? 'mute' : 'volume'} className="w-4 h-4 shrink-0" />
+                    {sidebarExpanded && <span>Ladybug Audio</span>}
                   </span>
                   {sidebarExpanded && (
-                    <span className="text-[11px] opacity-90">
-                      {soundMode === 'off' ? 'Muted' : soundMode === 'bird' ? 'Chirps' : 'Focus Pad'}
+                    <span className="text-[11px] opacity-85">
+                      {soundMode === 'off' ? 'Muted' : soundMode === 'chirp' ? 'Chirps' : 'Ambient'}
                     </span>
                   )}
                 </button>
@@ -1084,7 +1212,7 @@ export default function App() {
                   } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${primaryText} hover:bg-black/5`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span>{isNight ? '☀' : '☾'}</span>
+                    <Icon name={isNight ? 'sun' : 'moon'} className="w-4 h-4 shrink-0" />
                     {sidebarExpanded && <span>Theme</span>}
                   </span>
                   {sidebarExpanded && (
@@ -1103,16 +1231,16 @@ export default function App() {
               type="button"
               onClick={() => openCreateModal('todo')}
               title="New Task (N)"
-              className="w-full py-2.5 px-3 rounded-full bg-[#23252A] text-white text-xs font-semibold shadow-sm hover:opacity-90 cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-3 rounded-full bg-[#E11D48] text-white text-xs font-semibold shadow-sm hover:bg-[#BE123C] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <span>+</span>
+              <Icon name="plus" className="w-4 h-4" />
               {sidebarExpanded && <span>New Task (N)</span>}
             </button>
             {sidebarExpanded && (
               <button
                 type="button"
                 onClick={handleResetDemoData}
-                className={`w-full py-1.5 px-3 rounded-full text-[11px] font-medium hover:underline cursor-pointer ${mutedText}`}
+                className={`w-full py-1 px-3 rounded-full text-[11px] font-medium hover:underline cursor-pointer ${mutedText}`}
               >
                 Reset Demo Data
               </button>
@@ -1120,101 +1248,65 @@ export default function App() {
           </div>
         </aside>
 
-        {/* WORKSPACE MAIN COLUMN */}
-        <div className="flex-1 min-w-0">
-          <header className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
-            <div className={`${glassClass} lg:col-span-7 rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4`}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <h1 className={`text-2xl sm:text-3xl font-bold font-heading tracking-tight ${primaryText}`}>
-                    Ready to build, Rutuja?
-                  </h1>
-                  <p className={`text-xs sm:text-sm mt-1 ${mutedText}`}>
-                    {completedCount} of {tasks.length} tasks shipped · {momentumPct}% sprint momentum
-                  </p>
-                </div>
-
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  placeholder="Search tasks (press /)"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className={`w-48 sm:w-56 rounded-full px-3.5 py-2 text-xs focus:outline-none ${
-                    isNight
-                      ? 'bg-white/10 border border-white/10 text-gray-100 placeholder:text-gray-400 focus:border-white/30'
-                      : 'bg-white border border-black/10 text-[#1E2025] placeholder:text-[#8A8E99] focus:border-[#23252A]'
-                  }`}
-                />
+        {/* WORKSPACE MAIN COLUMN (Steady width, zero clutter) */}
+        <div className="w-full">
+          {/* Clean Single-Card Header with Ladybug-Coherent Sprint Momentum */}
+          <header className={`${glassClass} rounded-[26px] p-5 sm:p-6 mb-6`}>
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <h1 className={`text-2xl sm:text-3xl font-bold font-heading tracking-tight ${primaryText}`}>
+                  Ready to build, Rutuja?
+                </h1>
+                <p className={`text-xs sm:text-sm mt-1 ${mutedText}`}>
+                  {completedCount} of {tasks.length} tasks shipped · {momentumPct}% sprint momentum
+                </p>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
-                  <span className={mutedText}>Sprint Momentum</span>
-                  <span className={`font-bold ${primaryText}`}>{momentumPct}%</span>
-                </div>
-                <div className={`w-full h-2.5 rounded-full overflow-hidden ${isNight ? 'bg-white/10' : 'bg-black/8'}`}>
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#1890C4] via-[#6B8F71] to-[#9BB84C] transition-all duration-500 ease-out"
-                    style={{ width: `${momentumPct}%` }}
+              <div className="flex items-center gap-2.5">
+                <div className="relative">
+                  <Icon name="search" className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${mutedText}`} />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    placeholder="Search tasks (/)"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className={`w-48 sm:w-60 rounded-full pl-9 pr-3.5 py-2 text-xs focus:outline-none ${
+                      isNight
+                        ? 'bg-white/10 border border-white/10 text-gray-100 placeholder:text-gray-400 focus:border-white/30'
+                        : 'bg-white border border-black/10 text-[#1E2025] placeholder:text-[#8A8E99] focus:border-[#E11D48]'
+                    }`}
                   />
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => openCreateModal('todo')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#23252A] text-white text-xs font-semibold shadow-sm hover:opacity-90 cursor-pointer"
+                >
+                  <Icon name="plus" className="w-3.5 h-3.5" />
+                  <span>New Task</span>
+                </button>
               </div>
             </div>
 
-            <div className={`${glassClass} lg:col-span-5 rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-3`}>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6B8F71]">
-                  <span className="w-2 h-2 rounded-full bg-[#6B8F71] animate-pulse" />
-                  Pick Up Next
-                </span>
-                {spotlightTask && (
-                  <span className={`text-[11px] ${mutedText}`}>
-                    Driver: {spotlightTask.assignee.split(' ')[0]}
-                  </span>
-                )}
+            {/* Ladybug-Coherent Sprint Momentum Bar (Soft Rose -> Crimson -> Deep Charcoal) */}
+            <div>
+              <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
+                <span className={mutedText}>Sprint Momentum</span>
+                <span className={`font-bold ${primaryText}`}>{momentumPct}%</span>
               </div>
-
-              {spotlightTask ? (
-                <>
-                  <div>
-                    <h2 className={`text-base font-bold font-heading leading-snug ${primaryText}`}>
-                      {spotlightTask.title}
-                    </h2>
-                    <p className={`text-xs mt-1 line-clamp-1 ${mutedText}`}>
-                      {spotlightTask.description || 'Open card to review prompt context.'}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={(e) => handleCopyContext(e, spotlightTask, 'spotlight')}
-                      className="px-3.5 py-1.5 rounded-full bg-[#23252A] text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer"
-                    >
-                      {copiedId === 'spotlight' ? '✓ Context Copied' : '⧉ Copy Context & Resume'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(spotlightTask)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
-                        isNight ? 'bg-white/10 text-gray-200 hover:bg-white/15' : 'bg-white text-[#1E2025] hover:bg-black/5'
-                      }`}
-                    >
-                      Open
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className={`text-xs ${mutedText}`}>
-                  All caught up! Add a new task to get started.
-                </p>
-              )}
+              <div className={`w-full h-2.5 rounded-full overflow-hidden ${isNight ? 'bg-white/10' : 'bg-black/8'}`}>
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#FDA4AF] via-[#E11D48] to-[#1F2937] transition-all duration-500 ease-out"
+                  style={{ width: `${momentumPct}%` }}
+                />
+              </div>
             </div>
           </header>
 
           {/* Deliverable Anchor Board */}
-          <section className={`${glassClass} rounded-[24px] p-4 sm:px-6 mb-6 transition-opacity duration-200 ${focusMode ? 'opacity-40' : ''}`}>
+          <section className={`${glassClass} rounded-[24px] p-4 sm:px-6 mb-6 transition-opacity duration-200 ${focusMode ? 'opacity-35' : ''}`}>
             <div className="flex items-center justify-between mb-3">
               <h2 className={`text-xs font-bold font-heading uppercase tracking-wider ${mutedText}`}>
                 Deliverable Anchor Board
@@ -1235,7 +1327,7 @@ export default function App() {
                       </span>
                       <span
                         className={`w-2.5 h-2.5 rounded-full transition-all ${
-                          isLinked ? 'bg-[#6B8F71] ring-4 ring-[#6B8F71]/20' : 'border border-gray-400'
+                          isLinked ? 'bg-[#10B981] ring-4 ring-[#10B981]/20' : 'border border-gray-400'
                         }`}
                       />
                     </div>
@@ -1256,11 +1348,11 @@ export default function App() {
                           href={anchor.url}
                           target="_blank"
                           rel="noreferrer"
-                          className={`px-2 py-1 rounded-lg text-xs font-bold ${
+                          className={`p-1.5 rounded-lg flex items-center justify-center ${
                             isNight ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-[#F4F5F8] text-[#1E2025] hover:bg-[#23252A] hover:text-white'
                           }`}
                         >
-                          ↗
+                          <Icon name="arrowUpRight" className="w-3.5 h-3.5" />
                         </a>
                       )}
                     </div>
@@ -1305,7 +1397,7 @@ export default function App() {
                         : 'bg-white/80 text-[#1E2025] hover:bg-white'
                     }`}
                   >
-                    <span className="w-5 h-5 rounded-full bg-[#B8BCE8]/45 text-[10px] font-bold flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-[#FFE4E6] text-[#9F1239] text-[10px] font-bold flex items-center justify-center">
                       {getInitials(member)}
                     </span>
                     <span className="font-semibold">{member}</span>
@@ -1331,7 +1423,7 @@ export default function App() {
                     onDragLeave={() => setDragOverStage(null)}
                     onDrop={(e) => handleDrop(e, stage.id)}
                     className={`${glassClass} flex flex-col rounded-[26px] p-4 min-h-[480px] transition-all duration-200 ${
-                      isDropTarget ? 'ring-2 ring-[#6B8F71] scale-[1.01]' : ''
+                      isDropTarget ? 'ring-2 ring-[#E11D48] scale-[1.01]' : ''
                     } ${isDimmedInFocus ? 'opacity-35' : ''}`}
                   >
                     <div className="flex items-center justify-between mb-4 px-1">
@@ -1348,13 +1440,13 @@ export default function App() {
                         type="button"
                         onClick={() => openCreateModal(stage.id)}
                         title={`Add task to ${stage.label}`}
-                        className={`w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center transition-colors cursor-pointer ${
+                        className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                           isNight
                             ? 'bg-white/10 text-gray-200 hover:bg-white hover:text-[#1E2025]'
                             : 'bg-white text-[#1E2025] hover:bg-[#23252A] hover:text-white'
                         }`}
                       >
-                        +
+                        <Icon name="plus" className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
@@ -1382,7 +1474,7 @@ export default function App() {
                               onClick={() => openEditModal(task)}
                               className={`${cardClass} rounded-[20px] p-4 cursor-grab active:cursor-grabbing ${
                                 draggedTaskId === task.id ? 'opacity-45 rotate-1' : ''
-                              } ${isCelebrating ? 'animate-celebrate ring-2 ring-[#6B8F71]' : ''}`}
+                              } ${isCelebrating ? 'animate-celebrate ring-2 ring-[#E11D48]' : ''}`}
                             >
                               <div className="flex items-center justify-between gap-2 mb-2">
                                 <TypeBadge type={task.type} isNight={isNight} />
@@ -1407,13 +1499,13 @@ export default function App() {
                                   onClick={(e) => handleCopyContext(e, task, task.id)}
                                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
                                     isCopied
-                                      ? 'bg-[#D8E8A8] text-[#1E2025] font-semibold'
+                                      ? 'bg-[#D1FAE5] text-[#065F46] font-semibold'
                                       : isNight
                                       ? 'bg-white/10 text-gray-200 hover:bg-white hover:text-[#1E2025]'
                                       : 'bg-[#F3F4F8] text-[#1E2025] hover:bg-[#23252A] hover:text-white'
                                   }`}
                                 >
-                                  <span>{isCopied ? '✓' : '⧉'}</span>
+                                  <Icon name={isCopied ? 'check' : 'copy'} className="w-3 h-3" />
                                   <span>{isCopied ? 'Copied' : 'Copy Context'}</span>
                                 </button>
 
@@ -1426,7 +1518,7 @@ export default function App() {
                                       key={bar}
                                       className={`w-3 h-1.5 rounded-full transition-colors ${
                                         bar <= contextScore
-                                          ? 'bg-[#6B8F71]'
+                                          ? 'bg-[#E11D48]'
                                           : isNight
                                           ? 'bg-white/15'
                                           : 'bg-black/10'
@@ -1484,6 +1576,7 @@ export default function App() {
               })}
             </main>
           ) : (
+            /* VIEW 2: 7-DAY SPRINT TIMELINE */
             <main className={`${glassClass} rounded-[26px] p-5 overflow-x-auto`}>
               <div className="min-w-[880px]">
                 <div className={`grid grid-cols-7 gap-3 pb-3 mb-4 border-b ${isNight ? 'border-white/10' : 'border-black/10'}`}>
@@ -1492,7 +1585,7 @@ export default function App() {
                       key={day.iso}
                       className={`px-3 py-2 rounded-xl text-xs font-bold font-heading ${
                         day.isToday
-                          ? 'bg-[#23252A] text-white'
+                          ? 'bg-[#E11D48] text-white'
                           : isNight
                           ? 'bg-white/10 text-gray-200'
                           : 'bg-white/75 text-[#1E2025]'
@@ -1664,7 +1757,7 @@ export default function App() {
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
-                    placeholder="e.g., Made left sidebar expandable with clear section titles..."
+                    placeholder="e.g., Locked board width when expanding sidebar..."
                     value={newDecision}
                     onChange={(e) => setNewDecision(e.target.value)}
                     onKeyDown={(e) => {
@@ -1710,18 +1803,18 @@ export default function App() {
                     onClick={() => handleCopyContext(null, formData, 'modal')}
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#23252A] text-white text-xs font-semibold cursor-pointer"
                   >
-                    <span>{copiedId === 'modal' ? '✓' : '⧉'}</span>
+                    <Icon name={copiedId === 'modal' ? 'check' : 'copy'} className="w-3.5 h-3.5" />
                     <span>{copiedId === 'modal' ? 'Copied' : 'Copy Context'}</span>
                   </button>
                 </div>
 
                 <div className={`mb-2 flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs border ${
                   isNight
-                    ? 'bg-[#1890C4]/15 border-[#1890C4]/30 text-[#B5E3FA]'
-                    : 'bg-[#F0F7FB] border-[#9FD8F7] text-[#1176A3]'
+                    ? 'bg-[#E11D48]/15 border-[#E11D48]/30 text-[#FDA4AF]'
+                    : 'bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]'
                 }`}>
-                  <PipOrigamiBird className="w-6 h-6 shrink-0" />
-                  <span>{getPipPromptCoachTip(formData.context, formData.contextTool)}</span>
+                  <Cute3DLadybug className="w-6 h-6 shrink-0" />
+                  <span>{getCoachTip(formData.context, formData.contextTool)}</span>
                 </div>
 
                 <textarea
@@ -1767,7 +1860,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleDeleteTask}
-                    className="px-3.5 py-2 rounded-full text-xs font-semibold text-[#C25959] hover:bg-[#C25959]/10 cursor-pointer"
+                    className="px-3.5 py-2 rounded-full text-xs font-semibold text-[#E11D48] hover:bg-[#E11D48]/10 cursor-pointer"
                   >
                     Delete Task
                   </button>
