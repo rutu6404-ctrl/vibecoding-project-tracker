@@ -4,16 +4,16 @@ const TEAM = ['Rutuja Deshpande', 'Gemini', 'GitHub Copilot', 'DeepSite'];
 const AI_TOOLS = ['Claude', 'ChatGPT', 'Cursor', 'Lovable', 'Replit', 'Other'];
 
 const STAGES = [
-  { id: 'todo', label: 'To Do', dot: 'bg-[#8EB03E]', badge: 'bg-[#D8E8A8]/55 text-[#2C3614]' },
-  { id: 'in-progress', label: 'In Progress', dot: 'bg-[#6F75C9]', badge: 'bg-[#B8BCE8]/50 text-[#2E336B]' },
-  { id: 'review', label: 'Review', dot: 'bg-[#C49A3B]', badge: 'bg-[#E9D7A5]/60 text-[#5C4410]' },
+  { id: 'todo', label: 'To Do', dot: 'bg-[#8EB03E]', badge: 'bg-[#D8E8A8]/65 text-[#2C3614]' },
+  { id: 'in-progress', label: 'In Progress', dot: 'bg-[#6F75C9]', badge: 'bg-[#B8BCE8]/55 text-[#2E336B]' },
+  { id: 'review', label: 'Review', dot: 'bg-[#C49A3B]', badge: 'bg-[#E9D7A5]/65 text-[#5C4410]' },
   { id: 'done', label: 'Done', dot: 'bg-[#6B8F71]', badge: 'bg-[#6B8F71]/25 text-[#25422B]' },
 ];
 
 const WIN_MESSAGES = [
-  'Shipped! Pip looped across the board.',
-  'Another milestone locked in Done!',
-  'Clean execution — momentum is rising.',
+  'Shipped! Milestone moved to Done.',
+  'Clean execution — sprint momentum updated.',
+  'Task completed and locked in Done.',
 ];
 
 const DEFAULT_CONTEXT_TEMPLATE = `## Context
@@ -30,78 +30,146 @@ What are we building or fixing in this task?
 **Pick up**
 Next step for the AI teammate picking this up...`;
 
+function getOffsetDateIso(daysFromToday) {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysFromToday);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 const INITIAL_ANCHORS = [
-  { id: 'presentation', label: 'Presentation', url: '' },
-  { id: 'demo', label: 'Demo', url: '' },
-  { id: 'report', label: 'Report', url: '' },
-  { id: 'documentation', label: 'Documentation', url: '' },
+  { id: 'presentation', label: 'Presentation', url: 'https://www.figma.com' },
+  { id: 'demo', label: 'Live Demo', url: 'https://vibecoding-project-tracker-five-cyan.vercel.app' },
+  { id: 'report', label: 'UX Case Study', url: '' },
+  { id: 'documentation', label: 'GitHub Repo', url: 'https://github.com/rutu6404-ctrl/vibecoding-project-tracker' },
 ];
 
-const INITIAL_TASKS = [
-  {
-    id: 'task-1',
-    title: 'Design card layout & design tokens',
-    description: 'Set up surface contrast, typography scale, and status badges.',
-    type: 'feature',
-    status: 'done',
-    assignee: 'Rutuja Deshpande',
-    dueDate: '2026-12-12',
-    createdDate: '2026-12-08',
-    context: `## Context\n**Background**\nSet up custom Tailwind tokens and Manrope/Inter typography hierarchy.\n\n**Constraints**\n- Maintain clear contrast across Daylight and Twilight modes\n\n**Tried so far**\n- Verified card legibility and badge contrast\n\n**Pick up**\nDesign tokens locked.`,
-    contextTool: 'Gemini',
-    contextUpdatedAt: '2026-12-12T14:30:00.000Z',
-    handoffHistory: ['Rutuja Deshpande', 'Gemini'],
-    decisions: ['Used weighted momentum scoring so in-progress work feels rewarding.'],
-  },
-  {
-    id: 'task-2',
-    title: 'Build task modal with localStorage persistence',
-    description: 'Create, edit, and delete tasks with structured Markdown context.',
-    type: 'feature',
-    status: 'in-progress',
-    assignee: 'GitHub Copilot',
-    dueDate: '2026-12-14',
-    createdDate: '2026-12-10',
-    context: `## Context\n**Background**\nNeed a frosted modal to manage task fields, Decision Log, and prompt handoff notes.\n\n**Constraints**\n- Persist under vibeflow_tasks_v1 in localStorage\n\n**Tried so far**\n- Built form validation and Undo Delete recovery\n\n**Pick up**\nVerify quick handoff updates the lineage trail smoothly.`,
-    contextTool: 'Cursor',
-    contextUpdatedAt: '2026-12-13T10:10:00.000Z',
-    handoffHistory: ['Rutuja Deshpande', 'Cursor', 'GitHub Copilot'],
-    decisions: ['Added non-blocking Undo toast instead of harsh browser confirm alerts.'],
-  },
-  {
-    id: 'task-3',
-    title: 'Refine mobile responsiveness & keyboard flow',
-    description: 'Ensure shortcuts (N, /, F) and Sprint Timeline work smoothly on laptops.',
-    type: 'bug',
-    status: 'review',
-    assignee: 'Gemini',
-    dueDate: '2026-12-13',
-    createdDate: '2026-12-11',
-    context: `## Context\n**Background**\nHeader controls wrapped awkwardly on narrower split screens.\n\n**Constraints**\n- Zero horizontal scroll on mobile or tablet\n\n**Tried so far**\n- Adjusted flex-wrap breakpoints and Active Focus banner\n\n**Pick up**\nFinal review on Twilight contrast.`,
-    contextTool: 'Claude',
-    contextUpdatedAt: '2026-12-13T11:25:00.000Z',
-    handoffHistory: ['Gemini', 'Claude'],
-    decisions: [],
-  },
-  {
-    id: 'task-4',
-    title: 'Prepare interactive case study walkthrough',
-    description: 'Demonstrate Pip prompt coaching, Context Readiness meter, and Sprint Timeline.',
-    type: 'feature',
-    status: 'todo',
-    assignee: 'DeepSite',
-    dueDate: '2026-12-16',
-    createdDate: '2026-12-13',
-    context: DEFAULT_CONTEXT_TEMPLATE,
-    contextTool: 'ChatGPT',
-    contextUpdatedAt: '2026-12-13T12:00:00.000Z',
-    handoffHistory: ['Rutuja Deshpande', 'DeepSite'],
-    decisions: [],
-  },
-];
+function buildInitialTasks() {
+  return [
+    {
+      id: 'task-1',
+      title: 'Establish semantic color & typography tokens',
+      description: 'Define WCAG-compliant daylight/twilight surfaces and Manrope/Inter hierarchy.',
+      type: 'feature',
+      status: 'done',
+      assignee: 'Rutuja Deshpande',
+      dueDate: getOffsetDateIso(-1),
+      createdDate: getOffsetDateIso(-4),
+      context: `## Context\n**Background**\nSet up semantic Tailwind color tokens and Manrope/Inter typography.\n\n**Constraints**\n- Maintain >= 4.5:1 text contrast across Daylight and Twilight modes\n\n**Tried so far**\n- Verified card legibility and badge contrast\n\n**Pick up**\nDesign tokens locked and verified.`,
+      contextTool: 'Gemini',
+      contextUpdatedAt: new Date(Date.now() - 86400000).toISOString(),
+      handoffHistory: ['Rutuja Deshpande', 'Gemini'],
+      decisions: ['Used weighted momentum scoring so in-progress work reflects real progress.'],
+    },
+    {
+      id: 'task-2',
+      title: 'Implement Deliverable Anchor Board with live status dots',
+      description: 'Pin Presentation, Demo, Case Study, and Repo URLs with instant validation.',
+      type: 'feature',
+      status: 'done',
+      assignee: 'Gemini',
+      dueDate: getOffsetDateIso(0),
+      createdDate: getOffsetDateIso(-3),
+      context: `## Context\n**Background**\nSubmission links often get buried in chat threads.\n\n**Constraints**\n- Persist URLs in localStorage and indicate readiness visually\n\n**Tried so far**\n- Added green status rings and one-click external launch buttons\n\n**Pick up**\nCompleted and verified.`,
+      contextTool: 'Claude',
+      contextUpdatedAt: new Date(Date.now() - 43200000).toISOString(),
+      handoffHistory: ['Rutuja Deshpande', 'Gemini'],
+      decisions: ['Placed Anchor Board above the Kanban lanes for constant submission visibility.'],
+    },
+    {
+      id: 'task-3',
+      title: 'Build structured Markdown context & Copy handoff flow',
+      description: 'Format task background, constraints, and decision log for one-click AI pasting.',
+      type: 'feature',
+      status: 'in-progress',
+      assignee: 'GitHub Copilot',
+      dueDate: getOffsetDateIso(0),
+      createdDate: getOffsetDateIso(-2),
+      context: `## Context\n**Background**\nSwitching between Cursor, Claude, and Gemini causes prompt context loss.\n\n**Constraints**\n- Format output as clean Markdown with zero manual editing required\n\n**Tried so far**\n- Built Context Readiness meter (3-segment bar) and one-click clipboard copy\n\n**Pick up**\nVerify Decision Log entries append cleanly to copied Markdown.`,
+      contextTool: 'Cursor',
+      contextUpdatedAt: new Date(Date.now() - 7200000).toISOString(),
+      handoffHistory: ['Rutuja Deshpande', 'Cursor', 'GitHub Copilot'],
+      decisions: ['Added 3-bar Context Readiness indicator to prevent incomplete AI handoffs.'],
+    },
+    {
+      id: 'task-4',
+      title: 'Add 7-Day Sprint Timeline dual-lens view',
+      description: 'Allow switching between execution stages (Board) and chronological due dates.',
+      type: 'feature',
+      status: 'in-progress',
+      assignee: 'Rutuja Deshpande',
+      dueDate: getOffsetDateIso(1),
+      createdDate: getOffsetDateIso(-2),
+      context: `## Context\n**Background**\nProduct teams need both status columns and deadline visibility.\n\n**Constraints**\n- Reuse single task state without duplicating data\n\n**Tried so far**\n- Built 7-day horizontal grid mapped by ISO due date\n\n**Pick up**\nTest clicking timeline cards to open the edit drawer.`,
+      contextTool: 'Claude',
+      contextUpdatedAt: new Date(Date.now() - 3600000).toISOString(),
+      handoffHistory: ['Rutuja Deshpande'],
+      decisions: ['Kept timeline scoped to 7 days rather than a cluttered 30-day grid.'],
+    },
+    {
+      id: 'task-5',
+      title: 'Add expandable sidebar navigation with clear section titles',
+      description: 'Support both labeled expanded mode and compact collapsed icon mode.',
+      type: 'bug',
+      status: 'review',
+      assignee: 'Gemini',
+      dueDate: getOffsetDateIso(1),
+      createdDate: getOffsetDateIso(-1),
+      context: `## Context\n**Background**\nUsers want clear section headings in the sidebar plus the option to collapse it for more board space.\n\n**Constraints**\n- Keep section titles legible and provide tooltips when collapsed\n\n**Tried so far**\n- Built smooth width transition with collapse/expand toggle button\n\n**Pick up**\nVerify responsive behavior on laptop screens.`,
+      contextTool: 'Claude',
+      contextUpdatedAt: new Date(Date.now() - 1800000).toISOString(),
+      handoffHistory: ['Rutuja Deshpande', 'Gemini'],
+      decisions: ['Added collapsible toggle so users get both discoverability and screen space.'],
+    },
+    {
+      id: 'task-6',
+      title: 'Prevent accidental task deletion with Undo recovery',
+      description: 'Replace blocking browser confirm() alerts with a 4-second Undo toast.',
+      type: 'bug',
+      status: 'review',
+      assignee: 'DeepSite',
+      dueDate: getOffsetDateIso(2),
+      createdDate: getOffsetDateIso(-1),
+      context: `## Context\n**Background**\nNative confirm dialogs interrupt flow and feel dated.\n\n**Constraints**\n- Restore full task object including handoff history if Undo is clicked\n\n**Tried so far**\n- Implemented state snapshot recovery in toast notification\n\n**Pick up**\nConfirm toast auto-dismisses cleanly after 4.2 seconds.`,
+      contextTool: 'ChatGPT',
+      contextUpdatedAt: new Date(Date.now() - 900000).toISOString(),
+      handoffHistory: ['DeepSite', 'Rutuja Deshpande'],
+      decisions: [],
+    },
+    {
+      id: 'task-7',
+      title: 'Prepare SAP Business Suite UX portfolio walkthrough',
+      description: 'Structure 3-part UX rationale: user pain, trade-offs, and live interaction demo.',
+      type: 'feature',
+      status: 'todo',
+      assignee: 'Rutuja Deshpande',
+      dueDate: getOffsetDateIso(3),
+      createdDate: getOffsetDateIso(0),
+      context: DEFAULT_CONTEXT_TEMPLATE,
+      contextTool: 'Claude',
+      contextUpdatedAt: new Date().toISOString(),
+      handoffHistory: ['Rutuja Deshpande'],
+      decisions: [],
+    },
+    {
+      id: 'task-8',
+      title: 'Audit keyboard shortcuts & reduced-motion accessibility',
+      description: 'Verify N, /, F, and Esc shortcuts plus prefers-reduced-motion compliance.',
+      type: 'feature',
+      status: 'todo',
+      assignee: 'GitHub Copilot',
+      dueDate: getOffsetDateIso(4),
+      createdDate: getOffsetDateIso(0),
+      context: `## Context\n**Background**\nEnterprise tools require full keyboard operability and motion sensitivity.\n\n**Constraints**\n- Disable shortcuts when typing inside inputs or textareas\n\n**Tried so far**\n- Added tag-name guard on global keydown listener\n\n**Pick up**\nTest all shortcuts across Chrome and Safari.`,
+      contextTool: 'Cursor',
+      contextUpdatedAt: new Date().toISOString(),
+      handoffHistory: ['GitHub Copilot'],
+      decisions: [],
+    },
+  ];
+}
 
-const TASKS_STORAGE_KEY = 'vibeflow_tasks_v1';
-const ANCHORS_STORAGE_KEY = 'vibeflow_anchors_v1';
+const TASKS_STORAGE_KEY = 'vibeflow_tasks_v4';
+const ANCHORS_STORAGE_KEY = 'vibeflow_anchors_v4';
 
 function getInitials(name) {
   return name
@@ -138,11 +206,11 @@ function getPipPromptCoachTip(contextText = '', tool = 'your AI') {
   const hasTried = text.includes('**tried so far**') && !text.includes('initial setup complete');
   const hasPickUp = text.includes('**pick up**') && !text.includes('next step for the ai teammate');
 
-  if (!hasBg) return `Start with 1 line under Background so ${tool || 'your AI'} knows the goal.`;
-  if (!hasConstraints) return `Nice background — add 1 constraint so ${tool || 'your AI'} doesn't guess.`;
-  if (!hasTried) return `Add what you already tried so ${tool || 'your AI'} doesn't repeat steps.`;
+  if (!hasBg) return `Add 1 sentence under Background so ${tool || 'your AI'} knows the goal.`;
+  if (!hasConstraints) return `Good start — add 1 constraint so ${tool || 'your AI'} avoids guesswork.`;
+  if (!hasTried) return `Note what you already tried so ${tool || 'your AI'} doesn't repeat steps.`;
   if (!hasPickUp) return `Finish with a clear 'Pick up' action for the next driver.`;
-  return `Crisp & complete! Ready to fold and fly to ${tool || 'your AI'}.`;
+  return `Prompt readiness 3/3 — ready to copy to ${tool || 'your AI'}.`;
 }
 
 function getDueState(task, isNight) {
@@ -156,7 +224,7 @@ function getDueState(task, isNight) {
   }
   if (!task.dueDate) {
     return {
-      label: 'Flexible',
+      label: 'No deadline',
       badgeClass: isNight
         ? 'bg-white/10 text-gray-300 border-white/10'
         : 'bg-black/5 text-[#6D717C] border-black/10',
@@ -202,13 +270,40 @@ function getNext7Days() {
   return days;
 }
 
-// Prominent Paper Plane / Origami Pip SVG
-function PipPlaneSvg({ className = 'w-7 h-7' }) {
+// Cuter Faceted Two-Tone Origami Bird SVG (Sweet proportions, crest, eye dot & rosy cheek)
+function PipOrigamiBird({ className = 'w-8 h-8', flapping = false }) {
   return (
-    <svg className={className} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M28 4L4 15L13.5 18.5L28 4Z" fill="currentColor" fillOpacity="0.14" />
-      <path d="M28 4L19 27L13.5 18.5" />
-      <path d="M13.5 18.5V26L17.5 22.5" />
+    <svg
+      className={className}
+      viewBox="0 0 64 64"
+      fill="none"
+      stroke="#23252A"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {/* Back Wing (Soft Ice Blue) */}
+      <polygon points="36,35 55,32 45,43" fill="#B5E3FA" />
+      {/* Tail Feather (Cerulean Blue) */}
+      <polygon points="27,42 45,56 50,51 34,37" fill="#1890C4" />
+      {/* Cute Folded Crest Feather */}
+      <polygon points="16,12 20,6 23,13" fill="#B5E3FA" />
+      {/* Sweet Rounded Origami Head & Beak */}
+      <polygon points="6,19 12,12 22,12 23,21 13,22" fill="#9FD8F7" />
+      {/* Tiny Cute Beak Tip */}
+      <polygon points="4,20 9,17 9,22" fill="#F4A261" />
+      {/* Cozy Origami Chest & Body */}
+      <polygon points="13,22 23,21 29,31 18,38" fill="#1890C4" />
+      {/* Lower Belly Facet */}
+      <polygon points="18,38 29,31 35,38 27,43" fill="#1176A3" />
+      {/* Cute Eye Dot & Rosy Cheek */}
+      <circle cx="15.5" cy="16.5" r="1.7" fill="#23252A" stroke="none" />
+      <circle cx="18.5" cy="19.2" r="2.1" fill="#F4978E" stroke="none" opacity="0.85" />
+      {/* Front Folded Wing Group (Flaps gently in flight) */}
+      <g className={flapping ? 'animate-pip-wing' : ''}>
+        <polygon points="19,35 38,20 43,35 34,36" fill="#A6DDF8" />
+        <polygon points="38,20 56,22 48,35 43,35" fill="#1890C4" />
+      </g>
     </svg>
   );
 }
@@ -236,9 +331,9 @@ export default function App() {
   const [tasks, setTasks] = useState(() => {
     try {
       const saved = localStorage.getItem(TASKS_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : INITIAL_TASKS;
+      return saved ? JSON.parse(saved) : buildInitialTasks();
     } catch {
-      return INITIAL_TASKS;
+      return buildInitialTasks();
     }
   });
 
@@ -251,8 +346,9 @@ export default function App() {
     }
   });
 
-  const [viewMode, setViewMode] = useState('board'); // 'board' | 'timeline'
-  const [atmosphere, setAtmosphere] = useState('daylight'); // 'daylight' | 'twilight'
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [viewMode, setViewMode] = useState('board');
+  const [atmosphere, setAtmosphere] = useState('daylight');
   const [focusMode, setFocusMode] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState(null);
@@ -266,12 +362,11 @@ export default function App() {
   const [celebrateTaskId, setCelebrateTaskId] = useState(null);
   const [newDecision, setNewDecision] = useState('');
 
-  // Full-Screen Flying Pip State
-  const [pipFlight, setPipFlight] = useState(null); // { mode: 'soar' | 'victory', text: string }
-  const [pipTipIndex, setPipTipIndex] = useState(0);
+  // Pure Origami Bird Flight State (NO text box attached)
+  const [pipFlight, setPipFlight] = useState(null);
 
-  // Generative Web Audio ('off' | 'chimes' | 'ambient')
-  const [soundMode, setSoundMode] = useState('off');
+  // Cute Bird Voice & Ambient Audio ('off' | 'bird' | 'ambient')
+  const [soundMode, setSoundMode] = useState('bird');
   const audioCtxRef = useRef(null);
   const ambientNodesRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -308,7 +403,6 @@ export default function App() {
     }
   }, [anchors]);
 
-  // Web Audio Synthesizer
   const ensureAudioContext = () => {
     if (!audioCtxRef.current) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -320,26 +414,63 @@ export default function App() {
     return audioCtxRef.current;
   };
 
-  const playChime = (type = 'handoff') => {
+  // Cute Synthesized Bird Chirp / Happy Songbird Melody
+  const playBirdVoice = (type = 'chirp') => {
     if (soundMode === 'off') return;
     const ctx = ensureAudioContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const notes = type === 'ship' ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.08);
-      gain.gain.setValueAtTime(0.0001, now + i * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.045, now + i * 0.08 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.42);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.08);
-      osc.stop(now + i * 0.08 + 0.45);
-    });
+
+    if (type === 'victory') {
+      // Happy 4-chirp celebratory songbird melody
+      const chirps = [
+        { start: 0.0, f1: 1450, f2: 2150, dur: 0.11 },
+        { start: 0.13, f1: 1650, f2: 2450, dur: 0.11 },
+        { start: 0.27, f1: 1900, f2: 2800, dur: 0.13 },
+        { start: 0.43, f1: 2200, f2: 3100, dur: 0.18 },
+      ];
+      chirps.forEach((c) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(c.f1, now + c.start);
+        osc.frequency.exponentialRampToValueAtTime(c.f2, now + c.start + c.dur * 0.7);
+        osc.frequency.exponentialRampToValueAtTime(c.f1 * 1.1, now + c.start + c.dur);
+
+        gain.gain.setValueAtTime(0.0001, now + c.start);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + c.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + c.start + c.dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + c.start);
+        osc.stop(now + c.start + c.dur + 0.02);
+      });
+    } else {
+      // Cute double "tweet-tweet!" chirp
+      const tweets = [
+        { start: 0.0, f1: 1550, f2: 2350, dur: 0.095 },
+        { start: 0.12, f1: 1750, f2: 2650, dur: 0.11 },
+      ];
+      tweets.forEach((t) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(t.f1, now + t.start);
+        osc.frequency.exponentialRampToValueAtTime(t.f2, now + t.start + t.dur * 0.65);
+        osc.frequency.exponentialRampToValueAtTime(t.f1 * 1.05, now + t.start + t.dur);
+
+        gain.gain.setValueAtTime(0.0001, now + t.start);
+        gain.gain.exponentialRampToValueAtTime(0.048, now + t.start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + t.start + t.dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + t.start);
+        osc.stop(now + t.start + t.dur + 0.02);
+      });
+    }
   };
 
   useEffect(() => {
@@ -351,7 +482,7 @@ export default function App() {
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(340, ctx.currentTime);
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      masterGain.gain.exponentialRampToValueAtTime(0.028, ctx.currentTime + 1.2);
+      masterGain.gain.exponentialRampToValueAtTime(0.026, ctx.currentTime + 1.2);
 
       const freqs = [174.61, 220.0, 261.63];
       const oscs = freqs.map((f) => {
@@ -382,44 +513,15 @@ export default function App() {
     }
   }, [soundMode]);
 
-  // Launch Pip visibly across the entire screen!
-  const launchPipAcrossBoard = (text, mode = 'soar') => {
-    setPipFlight({ mode, text, key: Date.now() });
-    playChime(mode === 'victory' ? 'ship' : 'handoff');
+  const triggerPipFlight = (mode = 'soar') => {
+    const flightKey = Date.now();
+    setPipFlight({ mode, key: flightKey });
+    playBirdVoice(mode === 'victory' ? 'victory' : 'chirp');
     setTimeout(() => {
-      setPipFlight((curr) => (curr?.text === text ? null : curr));
-    }, 1900);
+      setPipFlight((curr) => (curr?.key === flightKey ? null : curr));
+    }, 1800);
   };
 
-  const handleAskPip = () => {
-    const lowContextTasks = tasks.filter(
-      (t) => t.status !== 'done' && getContextScore(t.context) < 2
-    );
-    const urgentTasks = tasks.filter((t) => {
-      if (t.status === 'done' || !t.dueDate) return false;
-      const diff = (new Date(t.dueDate) - new Date()) / 86400000;
-      return diff <= 1;
-    });
-    const unlinkedAnchors = anchors.filter((a) => !a.url || !a.url.trim());
-
-    const insights = [
-      lowContextTasks.length > 0
-        ? `Pip tip: ${lowContextTasks.length} card${lowContextTasks.length > 1 ? 's' : ''} need richer prompt context!`
-        : 'Pip says: All active cards have crisp prompt context!',
-      urgentTasks.length > 0
-        ? `Heads up: "${urgentTasks[0].title}" is due soon!`
-        : 'No overdue deadlines — smooth sailing!',
-      unlinkedAnchors.length > 0
-        ? `${unlinkedAnchors.length} deliverable link${unlinkedAnchors.length > 1 ? 's' : ''} still open up top.`
-        : 'All 4 Deliverable Anchor links are green!',
-    ];
-
-    const msg = insights[pipTipIndex % insights.length];
-    setPipTipIndex((i) => i + 1);
-    launchPipAcrossBoard(msg, 'soar');
-  };
-
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
       const tag = e.target.tagName.toLowerCase();
@@ -459,6 +561,17 @@ export default function App() {
     setToast(null);
   };
 
+  const handleResetDemoData = () => {
+    setTasks(buildInitialTasks());
+    setAnchors(INITIAL_ANCHORS);
+    setFilterAssignee('ALL');
+    setFilterType('ALL');
+    setSearchQuery('');
+    setFocusMode(false);
+    triggerPipFlight('soar');
+    showToast('Demo workspace restored (8 tasks).');
+  };
+
   const handleAnchorChange = (id, newUrl) => {
     setAnchors((prev) => prev.map((a) => (a.id === id ? { ...a, url: newUrl } : a)));
   };
@@ -492,8 +605,8 @@ export default function App() {
       await navigator.clipboard.writeText(buildPromptMarkdown(taskObj));
       setCopiedId(idKey);
       setTimeout(() => setCopiedId(null), 1600);
-      launchPipAcrossBoard(`Delivering context to ${taskObj.contextTool || 'your AI'}!`, 'soar');
-      showToast('Context copied — paste straight into your AI chat!');
+      triggerPipFlight('soar');
+      showToast('Context copied — paste straight into your AI chat.');
     } catch {
       showToast('Clipboard blocked by browser.');
     }
@@ -508,7 +621,7 @@ export default function App() {
       type: 'feature',
       status: defaultStage,
       assignee: TEAM[0],
-      dueDate: new Date().toISOString().split('T')[0],
+      dueDate: getOffsetDateIso(1),
       context: DEFAULT_CONTEXT_TEMPLATE,
       contextTool: 'Claude',
       contextUpdatedAt: new Date().toISOString(),
@@ -588,7 +701,7 @@ export default function App() {
       if (formData.status === 'done') {
         setCelebrateTaskId(editingTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
-        launchPipAcrossBoard('Shipped! Victory loop!', 'victory');
+        triggerPipFlight('victory');
       }
     } else {
       const newTask = {
@@ -607,7 +720,7 @@ export default function App() {
         decisions: formData.decisions || [],
       };
       setTasks((prev) => [newTask, ...prev]);
-      launchPipAcrossBoard(`New task assigned to ${formData.assignee.split(' ')[0]}!`, 'soar');
+      triggerPipFlight('soar');
     }
     closeModal();
   };
@@ -635,7 +748,7 @@ export default function App() {
         return { ...t, assignee: newAssignee, handoffHistory: updatedTrail };
       })
     );
-    launchPipAcrossBoard(`Passing baton to ${newAssignee.split(' ')[0]}!`, 'soar');
+    triggerPipFlight('soar');
     showToast(`Handed off to ${newAssignee}`);
   };
 
@@ -659,11 +772,11 @@ export default function App() {
         setCelebrateTaskId(draggedTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
         const msg = WIN_MESSAGES[Math.floor(Math.random() * WIN_MESSAGES.length)];
-        launchPipAcrossBoard(msg, 'victory');
+        triggerPipFlight('victory');
         showToast(msg);
       } else {
         const label = STAGES.find((s) => s.id === targetStageId)?.label || targetStageId;
-        playChime('handoff');
+        playBirdVoice('chirp');
         showToast(`Moved to ${label}`);
       }
     }
@@ -672,19 +785,15 @@ export default function App() {
   };
 
   const cycleSoundMode = () => {
-    const order = ['off', 'chimes', 'ambient'];
+    const order = ['bird', 'ambient', 'off'];
     const next = order[(order.indexOf(soundMode) + 1) % order.length];
     setSoundMode(next);
     if (next !== 'off') {
-      setTimeout(() => playChime('handoff'), 60);
+      setTimeout(() => {
+        const ctx = ensureAudioContext();
+        if (ctx) playBirdVoice('chirp');
+      }, 60);
     }
-    showToast(
-      next === 'off'
-        ? 'Sound muted'
-        : next === 'chimes'
-        ? 'UI Chimes enabled'
-        : 'Ambient Focus Pad enabled'
-    );
   };
 
   const filteredTasks = tasks.filter((task) => {
@@ -718,20 +827,19 @@ export default function App() {
   const mutedText = isNight ? 'text-gray-400' : 'text-[#6D717C]';
   const primaryText = isNight ? 'text-gray-100' : 'text-[#1E2025]';
 
+  const featureCount = tasks.filter((t) => t.type === 'feature').length;
+  const bugCount = tasks.filter((t) => t.type === 'bug').length;
+
   return (
-    <div className={`${isNight ? 'theme-twilight' : 'theme-daylight'} min-h-screen font-body p-4 sm:p-6 md:p-8 transition-colors duration-300`}>
-      {/* FULL-BOARD FLYING PIP OVERLAY */}
+    <div className={`${isNight ? 'theme-twilight' : 'theme-daylight'} min-h-screen font-body p-4 sm:p-6 transition-colors duration-300`}>
+      {/* PURE CUTE ORIGAMI BIRD FLIGHT (Zero text box attached) */}
       {pipFlight && (
         <div
           key={pipFlight.key}
-          className={pipFlight.mode === 'victory' ? 'animate-pip-victory' : 'animate-pip-soar'}
+          aria-hidden="true"
+          className={pipFlight.mode === 'victory' ? 'animate-pip-loop-pure' : 'animate-pip-soar-pure'}
         >
-          <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#23252A] text-white shadow-2xl border border-white/20">
-            <span className="w-8 h-8 rounded-full bg-[#D8E8A8] text-[#1E2025] flex items-center justify-center">
-              <PipPlaneSvg className="w-5 h-5" />
-            </span>
-            <span className="text-xs font-semibold whitespace-nowrap">{pipFlight.text}</span>
-          </div>
+          <PipOrigamiBird className="w-14 h-14 drop-shadow-md" flapping={true} />
         </div>
       )}
 
@@ -751,210 +859,293 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Layout: Left Floating Sidebar + Workspace */}
-      <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row gap-5">
-        {/* LEFT FLOATING SIDEBAR RAIL */}
-        <aside className="hidden lg:flex flex-col items-center justify-between py-3 w-16 shrink-0">
-          {/* Top Brand Orb */}
-          <button
-            type="button"
-            onClick={() => {
-              setFilterAssignee('ALL');
-              setFilterType('ALL');
-              setSearchQuery('');
-            }}
-            title="Reset all filters"
-            className={`w-11 h-11 rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-transform cursor-pointer ${
-              isNight ? 'bg-white/10 border border-white/15' : 'bg-white/90 border border-white'
-            }`}
-          >
-            <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#23252A] via-[#6F75C9] to-[#D8E8A8]" />
-          </button>
+      <div className="max-w-[1480px] mx-auto flex flex-col lg:flex-row gap-5">
+        {/* EXPANDABLE & COLLAPSIBLE LEFT NAVIGATION SIDEBAR */}
+        <aside
+          className={`${glassClass} shrink-0 rounded-[26px] p-4 flex flex-col justify-between gap-6 transition-all duration-300 ${
+            sidebarExpanded ? 'lg:w-64' : 'lg:w-20'
+          }`}
+        >
+          <div className="space-y-5">
+            {/* Top Brand + Cute Pip Bird + Expand/Collapse Button */}
+            <div className={`flex items-center ${sidebarExpanded ? 'justify-between px-1.5' : 'flex-col gap-2'} pt-1`}>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => triggerPipFlight('soar')}
+                  title="Click Pip to chirp & fly across the board!"
+                  className={`p-1 rounded-full transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
+                    isNight ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                  }`}
+                >
+                  <PipOrigamiBird className="w-8 h-8 animate-pip-idle" />
+                </button>
+                {sidebarExpanded && (
+                  <span className={`text-lg font-bold font-heading tracking-tight ${primaryText}`}>
+                    VibeFlow
+                  </span>
+                )}
+              </div>
 
-          {/* Center Navigation & Filter Dock */}
-          <div className={`flex flex-col items-center gap-2 p-2 rounded-full ${glassClass}`}>
-            <button
-              type="button"
-              onClick={() => setViewMode('board')}
-              title="Kanban Board View"
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'board'
-                  ? 'bg-[#23252A] text-white shadow-sm'
-                  : `${mutedText} hover:bg-black/5`
-              }`}
-            >
-              ⊞
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('timeline')}
-              title="7-Day Sprint Timeline"
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'timeline'
-                  ? 'bg-[#23252A] text-white shadow-sm'
-                  : `${mutedText} hover:bg-black/5`
-              }`}
-            >
-              📅
-            </button>
+              <button
+                type="button"
+                onClick={() => setSidebarExpanded((prev) => !prev)}
+                title={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar with titles'}
+                aria-label={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+                className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition-colors cursor-pointer ${
+                  isNight
+                    ? 'bg-white/10 text-gray-300 hover:bg-white/20 hover:text-white'
+                    : 'bg-black/5 text-[#5A5E69] hover:bg-black/10 hover:text-[#1E2025]'
+                }`}
+              >
+                {sidebarExpanded ? '«' : '»'}
+              </button>
+            </div>
 
-            <div className={`w-6 h-px my-0.5 ${isNight ? 'bg-white/10' : 'bg-black/10'}`} />
+            {/* Section 1: Workspace Views */}
+            <div>
+              {sidebarExpanded ? (
+                <div className={`px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
+                  Workspace Views
+                </div>
+              ) : (
+                <div className={`h-px my-2 mx-2 ${isNight ? 'bg-white/10' : 'bg-black/10'}`} />
+              )}
+              <nav className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('board')}
+                  title="Kanban Board"
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    viewMode === 'board'
+                      ? 'bg-[#23252A] text-white'
+                      : `${primaryText} hover:bg-black/5`
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>⊞</span>
+                    {sidebarExpanded && <span>Kanban Board</span>}
+                  </span>
+                  {sidebarExpanded && <span className="text-[11px] opacity-75">{tasks.length}</span>}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => setFilterType(filterType === 'feature' ? 'ALL' : 'feature')}
-              title="Filter Features"
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                filterType === 'feature'
-                  ? 'bg-[#4F7CAC] text-white shadow-sm'
-                  : `${mutedText} hover:bg-black/5`
-              }`}
-            >
-              ✦
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType(filterType === 'bug' ? 'ALL' : 'bug')}
-              title="Filter Bugs"
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                filterType === 'bug'
-                  ? 'bg-[#C86D51] text-white shadow-sm'
-                  : `${mutedText} hover:bg-black/5`
-              }`}
-            >
-              ⚑
-            </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('timeline')}
+                  title="7-Day Timeline"
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    viewMode === 'timeline'
+                      ? 'bg-[#23252A] text-white'
+                      : `${primaryText} hover:bg-black/5`
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>📅</span>
+                    {sidebarExpanded && <span>7-Day Timeline</span>}
+                  </span>
+                  {sidebarExpanded && <span className="text-[11px] opacity-75">Week</span>}
+                </button>
+              </nav>
+            </div>
 
-            <div className={`w-6 h-px my-0.5 ${isNight ? 'bg-white/10' : 'bg-black/10'}`} />
+            {/* Section 2: Filter by Type */}
+            <div>
+              {sidebarExpanded ? (
+                <div className={`px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
+                  Filter by Type
+                </div>
+              ) : (
+                <div className={`h-px my-2 mx-2 ${isNight ? 'bg-white/10' : 'bg-black/10'}`} />
+              )}
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setFilterType('ALL')}
+                  title="All Items"
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    filterType === 'ALL'
+                      ? 'bg-[#23252A] text-white'
+                      : `${primaryText} hover:bg-black/5`
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>◈</span>
+                    {sidebarExpanded && <span>All Items</span>}
+                  </span>
+                  {sidebarExpanded && <span className="text-[11px] opacity-75">{tasks.length}</span>}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => setFocusMode((f) => !f)}
-              title="Focus Mode (Shortcut: F)"
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                focusMode
-                  ? 'bg-[#6B8F71] text-white shadow-sm'
-                  : `${mutedText} hover:bg-black/5`
-              }`}
-            >
-              ◎
-            </button>
-            <button
-              type="button"
-              onClick={cycleSoundMode}
-              title={`Sound: ${soundMode} (Click to switch)`}
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs transition-all cursor-pointer ${
-                soundMode !== 'off'
-                  ? 'bg-[#23252A] text-white shadow-sm'
-                  : `${mutedText} hover:bg-black/5`
-              }`}
-            >
-              {soundMode === 'off' ? '🔇' : soundMode === 'chimes' ? '🔔' : '🎵'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAtmosphere(isNight ? 'daylight' : 'twilight')}
-              title="Toggle Daylight / Twilight"
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs transition-all cursor-pointer ${mutedText} hover:bg-black/5`}
-            >
-              {isNight ? '☀' : '☾'}
-            </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterType('feature')}
+                  title="Features"
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    filterType === 'feature'
+                      ? 'bg-[#4F7CAC] text-white'
+                      : `${primaryText} hover:bg-black/5`
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>✦</span>
+                    {sidebarExpanded && <span>Features</span>}
+                  </span>
+                  {sidebarExpanded && <span className="text-[11px] opacity-75">{featureCount}</span>}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFilterType('bug')}
+                  title="Bugs"
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    filterType === 'bug'
+                      ? 'bg-[#C86D51] text-white'
+                      : `${primaryText} hover:bg-black/5`
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>⚑</span>
+                    {sidebarExpanded && <span>Bugs</span>}
+                  </span>
+                  {sidebarExpanded && <span className="text-[11px] opacity-75">{bugCount}</span>}
+                </button>
+              </div>
+            </div>
+
+            {/* Section 3: Environment & Voice */}
+            <div>
+              {sidebarExpanded ? (
+                <div className={`px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
+                  Environment &amp; Voice
+                </div>
+              ) : (
+                <div className={`h-px my-2 mx-2 ${isNight ? 'bg-white/10' : 'bg-black/10'}`} />
+              )}
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setFocusMode((f) => !f)}
+                  title="Focus Mode (Shortcut: F)"
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    focusMode
+                      ? 'bg-[#6B8F71] text-white'
+                      : `${primaryText} hover:bg-black/5`
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>◎</span>
+                    {sidebarExpanded && <span>Focus Mode</span>}
+                  </span>
+                  {sidebarExpanded && (
+                    <span className="text-[10px] opacity-75">{focusMode ? 'ON' : 'F'}</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={cycleSoundMode}
+                  title={`Pip Voice & Audio: ${soundMode}`}
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                    soundMode !== 'off'
+                      ? 'bg-[#1890C4] text-white'
+                      : `${primaryText} hover:bg-black/5`
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>{soundMode === 'off' ? '🔇' : soundMode === 'bird' ? '🐦' : '🎵'}</span>
+                    {sidebarExpanded && <span>Pip Voice</span>}
+                  </span>
+                  {sidebarExpanded && (
+                    <span className="text-[11px] opacity-90">
+                      {soundMode === 'off' ? 'Muted' : soundMode === 'bird' ? 'Chirps' : 'Focus Pad'}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAtmosphere(isNight ? 'daylight' : 'twilight')}
+                  title="Switch Daylight / Twilight Theme"
+                  className={`w-full flex items-center ${
+                    sidebarExpanded ? 'justify-between px-3' : 'justify-center px-0'
+                  } py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${primaryText} hover:bg-black/5`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span>{isNight ? '☀' : '☾'}</span>
+                    {sidebarExpanded && <span>Theme</span>}
+                  </span>
+                  {sidebarExpanded && (
+                    <span className="text-[11px] opacity-80">
+                      {isNight ? 'Twilight' : 'Daylight'}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Bottom Quick Add Button */}
-          <button
-            type="button"
-            onClick={() => openCreateModal('todo')}
-            title="New Task (Shortcut: N)"
-            className="w-11 h-11 rounded-full bg-[#23252A] text-white text-lg font-bold flex items-center justify-center shadow-md hover:scale-105 transition-transform cursor-pointer"
-          >
-            +
-          </button>
+          {/* Bottom Sidebar Actions */}
+          <div className="space-y-2 pt-3 border-t border-black/8">
+            <button
+              type="button"
+              onClick={() => openCreateModal('todo')}
+              title="New Task (N)"
+              className="w-full py-2.5 px-3 rounded-full bg-[#23252A] text-white text-xs font-semibold shadow-sm hover:opacity-90 cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>+</span>
+              {sidebarExpanded && <span>New Task (N)</span>}
+            </button>
+            {sidebarExpanded && (
+              <button
+                type="button"
+                onClick={handleResetDemoData}
+                className={`w-full py-1.5 px-3 rounded-full text-[11px] font-medium hover:underline cursor-pointer ${mutedText}`}
+              >
+                Reset Demo Data
+              </button>
+            )}
+          </div>
         </aside>
 
         {/* WORKSPACE MAIN COLUMN */}
         <div className="flex-1 min-w-0">
-          {/* Clean Top Header with Prominent Pip Button */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
-            <div className="flex items-center gap-2.5">
-              <span className={`text-lg font-bold font-heading tracking-tight ${primaryText}`}>
-                VibeFlow
-              </span>
-              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${isNight ? 'bg-white/10 text-gray-300' : 'bg-white/80 text-[#5A5E69]'}`}>
-                Studio
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Mobile/Tablet View & Sound Controls */}
-              <div className={`lg:hidden inline-flex p-1 rounded-full text-xs ${isNight ? 'bg-white/10' : 'bg-white/75'}`}>
-                <button
-                  type="button"
-                  onClick={() => setViewMode(viewMode === 'board' ? 'timeline' : 'board')}
-                  className="px-3 py-1 rounded-full font-semibold cursor-pointer"
-                >
-                  {viewMode === 'board' ? 'Timeline' : 'Board'}
-                </button>
-                <button
-                  type="button"
-                  onClick={cycleSoundMode}
-                  className="px-3 py-1 rounded-full font-semibold cursor-pointer"
-                >
-                  {soundMode === 'off' ? '🔇' : soundMode === 'chimes' ? '🔔' : '🎵'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAtmosphere(isNight ? 'daylight' : 'twilight')}
-                  className="px-3 py-1 rounded-full font-semibold cursor-pointer"
-                >
-                  {isNight ? '☀' : '☾'}
-                </button>
-              </div>
-
-              {/* PROMINENT INTERACTIVE PIP COMPANION PILL */}
-              <button
-                type="button"
-                onClick={handleAskPip}
-                title="Click Pip to launch a board check-in flight!"
-                className={`group inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer ${
-                  isNight
-                    ? 'bg-[#B8BCE8]/20 border-[#B8BCE8]/40 text-white hover:bg-[#B8BCE8]/30'
-                    : 'bg-white border-[#B8BCE8] text-[#1E2025] hover:bg-[#F5F6FC]'
-                }`}
-              >
-                <span className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#6F75C9] to-[#8EB03E] text-white flex items-center justify-center shadow-2xs">
-                  <PipPlaneSvg className="w-4 h-4 animate-pip-float" />
-                </span>
-                <div className="text-left">
-                  <div className="text-xs font-bold font-heading leading-none">
-                    Pip · Click to Fly
-                  </div>
-                  <div className={`text-[10px] leading-tight mt-0.5 ${mutedText}`}>
-                    Prompt &amp; Sprint Buddy
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openCreateModal('todo')}
-                className="px-4 py-2 rounded-full bg-[#23252A] text-white text-xs font-semibold shadow-sm hover:opacity-90 cursor-pointer"
-              >
-                + New Task
-              </button>
-            </div>
-          </div>
-
-          {/* Hero Row: Greeting + Momentum Bar + Resume Spotlight */}
           <header className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
             <div className={`${glassClass} lg:col-span-7 rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4`}>
-              <div>
-                <h1 className={`text-2xl sm:text-3xl font-bold font-heading tracking-tight ${primaryText}`}>
-                  Ready to build, Rutuja?
-                </h1>
-                <p className={`text-xs sm:text-sm mt-1 ${mutedText}`}>
-                  {completedCount} of {tasks.length} tasks shipped · {momentumPct}% sprint momentum
-                </p>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h1 className={`text-2xl sm:text-3xl font-bold font-heading tracking-tight ${primaryText}`}>
+                    Ready to build, Rutuja?
+                  </h1>
+                  <p className={`text-xs sm:text-sm mt-1 ${mutedText}`}>
+                    {completedCount} of {tasks.length} tasks shipped · {momentumPct}% sprint momentum
+                  </p>
+                </div>
+
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  placeholder="Search tasks (press /)"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={`w-48 sm:w-56 rounded-full px-3.5 py-2 text-xs focus:outline-none ${
+                    isNight
+                      ? 'bg-white/10 border border-white/10 text-gray-100 placeholder:text-gray-400 focus:border-white/30'
+                      : 'bg-white border border-black/10 text-[#1E2025] placeholder:text-[#8A8E99] focus:border-[#23252A]'
+                  }`}
+                />
               </div>
 
               <div>
@@ -964,14 +1155,13 @@ export default function App() {
                 </div>
                 <div className={`w-full h-2.5 rounded-full overflow-hidden ${isNight ? 'bg-white/10' : 'bg-black/8'}`}>
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#6F75C9] via-[#6B8F71] to-[#9BB84C] transition-all duration-500 ease-out"
+                    className="h-full rounded-full bg-gradient-to-r from-[#1890C4] via-[#6B8F71] to-[#9BB84C] transition-all duration-500 ease-out"
                     style={{ width: `${momentumPct}%` }}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Pick Up Next Spotlight */}
             <div className={`${glassClass} lg:col-span-5 rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-3`}>
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6B8F71]">
@@ -1002,7 +1192,7 @@ export default function App() {
                       onClick={(e) => handleCopyContext(e, spotlightTask, 'spotlight')}
                       className="px-3.5 py-1.5 rounded-full bg-[#23252A] text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                     >
-                      {copiedId === 'spotlight' ? '✓ Context Copied' : '⧉ Copy Context & Fly'}
+                      {copiedId === 'spotlight' ? '✓ Context Copied' : '⧉ Copy Context & Resume'}
                     </button>
                     <button
                       type="button"
@@ -1080,9 +1270,10 @@ export default function App() {
             </div>
           </section>
 
-          {/* Driver Filter & Search Bar */}
+          {/* Driver Filter Strip */}
           <section className="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
             <div className="flex flex-wrap items-center gap-2">
+              <span className={`text-xs font-semibold mr-1 ${mutedText}`}>Drivers:</span>
               <button
                 type="button"
                 onClick={() => setFilterAssignee('ALL')}
@@ -1123,22 +1314,9 @@ export default function App() {
                 );
               })}
             </div>
-
-            <input
-              ref={searchInputRef}
-              type="search"
-              placeholder="Search (press /)"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-44 sm:w-56 rounded-full px-3.5 py-1.5 text-xs focus:outline-none ${
-                isNight
-                  ? 'bg-white/10 border border-white/10 text-gray-100 placeholder:text-gray-400 focus:border-white/30'
-                  : 'bg-white/85 border border-black/10 text-[#1E2025] placeholder:text-[#8A8E99] focus:bg-white focus:border-[#23252A]'
-              }`}
-            />
           </section>
 
-          {/* VIEW 1: 4-COLUMN BOARD */}
+          {/* VIEW 1: 4-COLUMN KANBAN BOARD */}
           {viewMode === 'board' ? (
             <main className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
               {STAGES.map((stage) => {
@@ -1169,6 +1347,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => openCreateModal(stage.id)}
+                        title={`Add task to ${stage.label}`}
                         className={`w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center transition-colors cursor-pointer ${
                           isNight
                             ? 'bg-white/10 text-gray-200 hover:bg-white hover:text-[#1E2025]'
@@ -1184,7 +1363,7 @@ export default function App() {
                         <div className={`flex-1 flex items-center justify-center rounded-2xl border border-dashed p-4 text-center text-xs ${
                           isNight ? 'border-white/15 text-gray-400' : 'border-black/15 bg-white/35 text-[#6D717C]'
                         }`}>
-                          Clear lane. Ready when you are.
+                          No matching tasks in {stage.label}.
                         </div>
                       ) : (
                         columnTasks.map((task) => {
@@ -1222,7 +1401,6 @@ export default function App() {
                                 </p>
                               )}
 
-                              {/* Context Readiness Meter + Copy Action */}
                               <div className="mb-3 flex items-center justify-between gap-2">
                                 <button
                                   type="button"
@@ -1306,7 +1484,6 @@ export default function App() {
               })}
             </main>
           ) : (
-            /* VIEW 2: 7-DAY SPRINT TIMELINE */
             <main className={`${glassClass} rounded-[26px] p-5 overflow-x-auto`}>
               <div className="min-w-[880px]">
                 <div className={`grid grid-cols-7 gap-3 pb-3 mb-4 border-b ${isNight ? 'border-white/10' : 'border-black/10'}`}>
@@ -1372,7 +1549,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* Edit / Create Task Modal with Live Pip Prompt Coach */}
+      {/* Edit / Create Task Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto">
           <div className={`w-full max-w-2xl rounded-[26px] border shadow-2xl p-6 my-8 ${
@@ -1480,7 +1657,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Decision Log */}
               <div className={`pt-2 border-t ${isNight ? 'border-white/10' : 'border-black/10'}`}>
                 <label className="block text-xs font-semibold mb-1.5">
                   Decision Log (Why we pivoted / trade-offs)
@@ -1488,7 +1664,7 @@ export default function App() {
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
-                    placeholder="e.g., Added left sidebar dock to keep the workspace uncluttered..."
+                    placeholder="e.g., Made left sidebar expandable with clear section titles..."
                     value={newDecision}
                     onChange={(e) => setNewDecision(e.target.value)}
                     onKeyDown={(e) => {
@@ -1520,7 +1696,6 @@ export default function App() {
                 )}
               </div>
 
-              {/* Prompt Context + Live Pip Coach Tip */}
               <div className={`pt-2 border-t ${isNight ? 'border-white/10' : 'border-black/10'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
@@ -1540,16 +1715,13 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Live Pip Coaching Tip Banner */}
                 <div className={`mb-2 flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs border ${
                   isNight
-                    ? 'bg-[#B8BCE8]/15 border-[#B8BCE8]/30 text-[#D8DAF7]'
-                    : 'bg-[#F3F4FA] border-[#B8BCE8]/60 text-[#3B4080]'
+                    ? 'bg-[#1890C4]/15 border-[#1890C4]/30 text-[#B5E3FA]'
+                    : 'bg-[#F0F7FB] border-[#9FD8F7] text-[#1176A3]'
                 }`}>
-                  <PipPlaneSvg className="w-4 h-4 shrink-0" />
-                  <span>
-                    <strong>Pip:</strong> {getPipPromptCoachTip(formData.context, formData.contextTool)}
-                  </span>
+                  <PipOrigamiBird className="w-6 h-6 shrink-0" />
+                  <span>{getPipPromptCoachTip(formData.context, formData.contextTool)}</span>
                 </div>
 
                 <textarea

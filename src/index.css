@@ -2,12 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Adaptive Daylight & Twilight Calm Workspaces */
 .theme-daylight {
   background-color: #ECECF1;
   background-image:
-    radial-gradient(circle at 10% 25%, rgba(182, 184, 226, 0.45) 0%, transparent 45%),
-    radial-gradient(circle at 88% 80%, rgba(216, 232, 168, 0.38) 0%, transparent 45%),
+    radial-gradient(circle at 10% 25%, rgba(182, 184, 226, 0.42) 0%, transparent 45%),
+    radial-gradient(circle at 88% 80%, rgba(216, 232, 168, 0.35) 0%, transparent 45%),
     linear-gradient(135deg, #F2F2F6 0%, #E6E7EE 100%);
   color: #1E2025;
 }
@@ -15,14 +14,14 @@
 .theme-twilight {
   background-color: #181A20;
   background-image:
-    radial-gradient(circle at 12% 20%, rgba(111, 117, 201, 0.25) 0%, transparent 45%),
-    radial-gradient(circle at 85% 75%, rgba(92, 122, 114, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 12% 20%, rgba(111, 117, 201, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(92, 122, 114, 0.2) 0%, transparent 45%),
     linear-gradient(135deg, #16181D 0%, #1F222A 100%);
   color: #F3F4F6;
 }
 
 .glass-surface-day {
-  background: rgba(255, 255, 255, 0.74);
+  background: rgba(255, 255, 255, 0.76);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.94);
@@ -30,7 +29,7 @@
 }
 
 .glass-surface-night {
-  background: rgba(34, 37, 46, 0.76);
+  background: rgba(34, 37, 46, 0.78);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -38,10 +37,10 @@
 }
 
 .task-card-day {
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(30, 32, 37, 0.06);
+  background: #FFFFFF;
+  border: 1px solid rgba(30, 32, 37, 0.07);
   box-shadow: 0 4px 14px -4px rgba(28, 30, 36, 0.05);
-  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 220ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 200ms ease;
 }
 
 .task-card-day:hover {
@@ -50,10 +49,10 @@
 }
 
 .task-card-night {
-  background: rgba(44, 48, 59, 0.94);
+  background: rgba(44, 48, 59, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.3);
-  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 220ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 200ms ease;
 }
 
 .task-card-night:hover {
@@ -61,73 +60,77 @@
   box-shadow: 0 16px 30px -8px rgba(0, 0, 0, 0.45);
 }
 
-/* Pip Origami Hover & Full-Board Flight Animations */
-@keyframes pipHoverFloat {
+@keyframes pipIdleFloat {
   0%, 100% { transform: translateY(0px) rotate(-3deg); }
-  50% { transform: translateY(-4px) rotate(3deg); }
+  50% { transform: translateY(-3px) rotate(3deg); }
 }
 
-@keyframes pipSoarAcrossScreen {
+@keyframes pipWingFlap {
+  0%, 100% { transform: scaleY(1) rotate(0deg); }
+  50% { transform: scaleY(0.76) rotate(-9deg); }
+}
+
+@keyframes pipSoarPure {
   0% {
-    left: 6%;
-    top: 22%;
-    transform: rotate(-8deg) scale(0.85);
+    left: 12%;
+    top: 26%;
+    transform: rotate(6deg) scale(0.85);
     opacity: 0;
   }
-  12% {
+  15% {
     opacity: 1;
-    transform: rotate(-12deg) scale(1.1);
+    transform: rotate(10deg) scale(1.15);
   }
   50% {
-    left: 48%;
+    left: 50%;
     top: 14%;
-    transform: rotate(4deg) scale(1.2);
+    transform: rotate(-4deg) scale(1.3);
   }
-  88% {
+  85% {
     opacity: 1;
-    transform: rotate(-10deg) scale(1.05);
+    transform: rotate(8deg) scale(1.1);
   }
   100% {
     left: 88%;
-    top: 26%;
-    transform: rotate(-15deg) scale(0.85);
+    top: 22%;
+    transform: rotate(12deg) scale(0.85);
     opacity: 0;
   }
 }
 
-@keyframes pipVictoryLoop {
+@keyframes pipLoopPure {
   0% {
-    left: 20%;
-    top: 30%;
-    transform: rotate(0deg) scale(0.9);
+    left: 22%;
+    top: 32%;
+    transform: rotate(0deg) scale(0.85);
     opacity: 0;
   }
   15% {
     opacity: 1;
   }
   45% {
-    left: 52%;
-    top: 18%;
-    transform: rotate(-180deg) scale(1.25);
+    left: 54%;
+    top: 16%;
+    transform: rotate(180deg) scale(1.35);
   }
   75% {
-    left: 44%;
-    top: 34%;
-    transform: rotate(-360deg) scale(1.2);
+    left: 46%;
+    top: 32%;
+    transform: rotate(360deg) scale(1.25);
     opacity: 1;
   }
   100% {
-    left: 82%;
-    top: 16%;
-    transform: rotate(-380deg) scale(0.9);
+    left: 84%;
+    top: 15%;
+    transform: rotate(380deg) scale(0.85);
     opacity: 0;
   }
 }
 
 @keyframes celebratePulse {
-  0% { box-shadow: 0 0 0 0 rgba(134, 176, 73, 0.65); transform: scale(1); }
-  45% { box-shadow: 0 0 0 12px rgba(134, 176, 73, 0); transform: scale(1.02); }
-  100% { box-shadow: 0 0 0 0 rgba(134, 176, 73, 0); transform: scale(1); }
+  0% { box-shadow: 0 0 0 0 rgba(107, 143, 113, 0.65); transform: scale(1); }
+  45% { box-shadow: 0 0 0 12px rgba(107, 143, 113, 0); transform: scale(1.02); }
+  100% { box-shadow: 0 0 0 0 rgba(107, 143, 113, 0); transform: scale(1); }
 }
 
 @keyframes toastPop {
@@ -135,22 +138,27 @@
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.animate-pip-float {
-  animation: pipHoverFloat 2.8s ease-in-out infinite;
+.animate-pip-idle {
+  animation: pipIdleFloat 2.8s ease-in-out infinite;
 }
 
-.animate-pip-soar {
+.animate-pip-wing {
+  transform-origin: center;
+  animation: pipWingFlap 260ms ease-in-out infinite;
+}
+
+.animate-pip-soar-pure {
   position: fixed;
   z-index: 60;
   pointer-events: none;
-  animation: pipSoarAcrossScreen 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: pipSoarPure 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.animate-pip-victory {
+.animate-pip-loop-pure {
   position: fixed;
   z-index: 60;
   pointer-events: none;
-  animation: pipVictoryLoop 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: pipLoopPure 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-celebrate {
