@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const TEAM = ['Rutuja Deshpande', 'Gemini', 'GitHub Copilot', 'DeepSite'];
-const AI_TOOLS = ['Claude', 'Cursor', 'Gemini', 'ChatGPT', 'Lovable', 'Replit'];
+const AI_TEAMMATES = [
+  'Claude',
+  'Cursor',
+  'Gemini',
+  'GitHub Copilot',
+  'ChatGPT',
+  'DeepSite',
+];
 
 const STAGES = [
   { id: 'todo', label: 'To Do', dot: 'bg-[#8FA395]', badge: 'bg-[#8FA395]/20 text-[#3B4D40]' },
@@ -14,6 +20,24 @@ const WIN_MESSAGES = [
   'Shipped! Milestone moved to Done.',
   'Clean execution — garden momentum updated.',
   'Task completed and locked in Done.',
+];
+
+// Garden Confetti Burst Coordinates Around the Ladybug on "Done"
+const CONFETTI_PETALS = [
+  { tx: '-68px', ty: '-54px', rot: '140deg', color: '#4A7C59', shape: 'rounded-full' },
+  { tx: '72px', ty: '-50px', rot: '-120deg', color: '#F26A63', shape: 'rounded-sm' },
+  { tx: '-82px', ty: '-10px', rot: '95deg', color: '#EAB308', shape: 'rounded-full' },
+  { tx: '84px', ty: '-8px', rot: '-85deg', color: '#8EB69B', shape: 'rounded-sm' },
+  { tx: '-56px', ty: '48px', rot: '160deg', color: '#F26A63', shape: 'rounded-full' },
+  { tx: '60px', ty: '52px', rot: '-150deg', color: '#4A7C59', shape: 'rounded-sm' },
+  { tx: '-26px', ty: '-74px', rot: '110deg', color: '#8EB69B', shape: 'rounded-sm' },
+  { tx: '28px', ty: '-76px', rot: '-110deg', color: '#EAB308', shape: 'rounded-full' },
+  { tx: '-74px', ty: '24px', rot: '75deg', color: '#DCECE1', shape: 'rounded-sm' },
+  { tx: '76px', ty: '22px', rot: '-75deg', color: '#FDA4AF', shape: 'rounded-full' },
+  { tx: '-18px', ty: '64px', rot: '130deg', color: '#EAB308', shape: 'rounded-sm' },
+  { tx: '20px', ty: '66px', rot: '-130deg', color: '#8EB69B', shape: 'rounded-full' },
+  { tx: '-46px', ty: '-36px', rot: '45deg', color: '#FFFFFF', shape: 'rounded-full' },
+  { tx: '48px', ty: '-34px', rot: '-45deg', color: '#4A7C59', shape: 'rounded-sm' },
 ];
 
 const DEFAULT_CONTEXT_TEMPLATE = `## Context
@@ -46,6 +70,7 @@ const INITIAL_ANCHORS = [
 const INITIAL_AI_METRICS = [
   {
     tool: 'Claude',
+    specialty: 'UI Architecture & React Components',
     tasksCompleted: 6,
     totalPrompts: 8,
     workedPrompt: 'Structured Markdown (Background + Constraints) → 1-shot clean React UI',
@@ -53,6 +78,7 @@ const INITIAL_AI_METRICS = [
   },
   {
     tool: 'Cursor',
+    specialty: 'State Persistence, CSS & Debugging',
     tasksCompleted: 5,
     totalPrompts: 8,
     workedPrompt: 'Exact CSS keyframes + state schema → zero-bug localStorage sync',
@@ -60,17 +86,35 @@ const INITIAL_AI_METRICS = [
   },
   {
     tool: 'Gemini',
+    specialty: 'UX Heuristics, Tokens & Design Systems',
     tasksCompleted: 4,
     totalPrompts: 7,
     workedPrompt: 'UX heuristic rules (Fiori clarity, WCAG contrast) → crisp design tokens',
     failedPrompt: 'Open-ended icon requests without stroke-width specs',
   },
   {
+    tool: 'GitHub Copilot',
+    specialty: 'Inline Boilerplate & Refactoring',
+    tasksCompleted: 3,
+    totalPrompts: 6,
+    workedPrompt: 'Clear function signatures + edge-case comments → fast autocomplete',
+    failedPrompt: 'Broad cross-component state rewrites without file context',
+  },
+  {
     tool: 'ChatGPT',
+    specialty: 'Copywriting, Case Studies & Brainstorming',
     tasksCompleted: 3,
     totalPrompts: 7,
     workedPrompt: 'Adding "Tried so far" bullets → stopped repetitive debug loops',
     failedPrompt: 'Long unstructured paragraphs hiding key requirements',
+  },
+  {
+    tool: 'DeepSite',
+    specialty: 'Rapid Visual Prototyping & Layouts',
+    tasksCompleted: 2,
+    totalPrompts: 5,
+    workedPrompt: 'Bento grid spacing + glassmorphism tokens → clean initial scaffold',
+    failedPrompt: 'Complex multi-view state transitions without explicit state map',
   },
 ];
 
@@ -82,14 +126,13 @@ function buildInitialTasks() {
       description: 'Pair soft morning meadow glass surfaces with crisp obsidian black CTAs.',
       type: 'feature',
       status: 'done',
-      assignee: 'Rutuja Deshpande',
+      assignee: 'Gemini',
       dueDate: getOffsetDateIso(-1),
       createdDate: getOffsetDateIso(-4),
       promptsUsed: 1,
       context: `## Context\n**Background**\nSet up calm garden meadow surfaces and obsidian black primary buttons.\n\n**Constraints**\n- Keep palette serene and cohesive with the ladybug mascot\n\n**Tried so far**\n- Verified card contrast and badge legibility\n\n**Pick up**\nDesign tokens locked and verified.`,
-      contextTool: 'Gemini',
       contextUpdatedAt: new Date(Date.now() - 86400000).toISOString(),
-      handoffHistory: ['Rutuja Deshpande', 'Gemini'],
+      handoffHistory: ['Gemini'],
       decisions: ['Used soft meadow sage surfaces with obsidian black CTAs for calm hierarchy.'],
     },
     {
@@ -98,14 +141,13 @@ function buildInitialTasks() {
       description: 'Pin Presentation, Demo, Case Study, and Repo URLs with instant readiness dots.',
       type: 'feature',
       status: 'done',
-      assignee: 'Gemini',
+      assignee: 'Claude',
       dueDate: getOffsetDateIso(0),
       createdDate: getOffsetDateIso(-3),
       promptsUsed: 1,
       context: `## Context\n**Background**\nSubmission links often get buried in chat threads.\n\n**Constraints**\n- Persist URLs in localStorage and indicate readiness visually\n\n**Tried so far**\n- Added garden-green status dots and external launch buttons\n\n**Pick up**\nCompleted and verified.`,
-      contextTool: 'Claude',
       contextUpdatedAt: new Date(Date.now() - 43200000).toISOString(),
-      handoffHistory: ['Rutuja Deshpande', 'Gemini'],
+      handoffHistory: ['Claude'],
       decisions: ['Placed Anchor Board above the Kanban lanes for constant submission visibility.'],
     },
     {
@@ -114,14 +156,13 @@ function buildInitialTasks() {
       description: 'Format task background, constraints, and decision log for one-click AI pasting.',
       type: 'feature',
       status: 'in-progress',
-      assignee: 'GitHub Copilot',
+      assignee: 'Cursor',
       dueDate: getOffsetDateIso(0),
       createdDate: getOffsetDateIso(-2),
       promptsUsed: 2,
       context: `## Context\n**Background**\nSwitching between Cursor, Claude, and Gemini causes prompt context loss.\n\n**Constraints**\n- Format output as clean Markdown with zero manual editing required\n\n**Tried so far**\n- Built Context Readiness meter (3-segment bar) and one-click clipboard copy\n\n**Pick up**\nVerify Decision Log entries append cleanly to copied Markdown.`,
-      contextTool: 'Cursor',
       contextUpdatedAt: new Date(Date.now() - 7200000).toISOString(),
-      handoffHistory: ['Rutuja Deshpande', 'Cursor', 'GitHub Copilot'],
+      handoffHistory: ['Claude', 'Cursor'],
       decisions: ['Added 3-bar Context Readiness indicator to prevent incomplete AI handoffs.'],
     },
     {
@@ -130,14 +171,13 @@ function buildInitialTasks() {
       description: 'Allow switching between execution stages (Board) and chronological due dates.',
       type: 'feature',
       status: 'in-progress',
-      assignee: 'Rutuja Deshpande',
+      assignee: 'Claude',
       dueDate: getOffsetDateIso(1),
       createdDate: getOffsetDateIso(-2),
       promptsUsed: 1,
       context: `## Context\n**Background**\nProduct teams need both status columns and deadline visibility.\n\n**Constraints**\n- Reuse single task state without duplicating data\n\n**Tried so far**\n- Built 7-day horizontal grid mapped by ISO due date\n\n**Pick up**\nTest clicking timeline cards to open the edit drawer.`,
-      contextTool: 'Claude',
       contextUpdatedAt: new Date(Date.now() - 3600000).toISOString(),
-      handoffHistory: ['Rutuja Deshpande'],
+      handoffHistory: ['Claude'],
       decisions: ['Kept timeline scoped to 7 days rather than a cluttered 30-day grid.'],
     },
     {
@@ -151,9 +191,8 @@ function buildInitialTasks() {
       createdDate: getOffsetDateIso(-1),
       promptsUsed: 2,
       context: `## Context\n**Background**\nOverlay sidebars cover board cards when expanded.\n\n**Constraints**\n- Use flex container so main workspace smoothly adjusts width\n\n**Tried so far**\n- Replaced fixed positioning with flex-shrink-0 transition\n\n**Pick up**\nVerify smooth transition on desktop viewports.`,
-      contextTool: 'Claude',
       contextUpdatedAt: new Date(Date.now() - 1800000).toISOString(),
-      handoffHistory: ['Rutuja Deshpande', 'Gemini'],
+      handoffHistory: ['Claude', 'Gemini'],
       decisions: ['Adopted Gemini-style push sidebar layout to prevent content overlap.'],
     },
     {
@@ -162,14 +201,13 @@ function buildInitialTasks() {
       description: 'Replace blocking browser confirm() alerts with a 4-second Undo toast.',
       type: 'bug',
       status: 'review',
-      assignee: 'DeepSite',
+      assignee: 'GitHub Copilot',
       dueDate: getOffsetDateIso(2),
       createdDate: getOffsetDateIso(-1),
       promptsUsed: 2,
       context: `## Context\n**Background**\nNative confirm dialogs interrupt flow and feel dated.\n\n**Constraints**\n- Restore full task object including handoff history if Undo is clicked\n\n**Tried so far**\n- Implemented state snapshot recovery in toast notification\n\n**Pick up**\nConfirm toast auto-dismisses cleanly after 4.2 seconds.`,
-      contextTool: 'ChatGPT',
       contextUpdatedAt: new Date(Date.now() - 900000).toISOString(),
-      handoffHistory: ['DeepSite', 'Rutuja Deshpande'],
+      handoffHistory: ['DeepSite', 'GitHub Copilot'],
       decisions: [],
     },
     {
@@ -178,14 +216,13 @@ function buildInitialTasks() {
       description: 'Structure 3-part UX rationale: user pain, trade-offs, and AI Leaderboard metrics.',
       type: 'feature',
       status: 'todo',
-      assignee: 'Rutuja Deshpande',
+      assignee: 'ChatGPT',
       dueDate: getOffsetDateIso(3),
       createdDate: getOffsetDateIso(0),
       promptsUsed: 1,
       context: DEFAULT_CONTEXT_TEMPLATE,
-      contextTool: 'Claude',
       contextUpdatedAt: new Date().toISOString(),
-      handoffHistory: ['Rutuja Deshpande'],
+      handoffHistory: ['ChatGPT'],
       decisions: [],
     },
     {
@@ -194,22 +231,21 @@ function buildInitialTasks() {
       description: 'Verify N, /, F, and Esc shortcuts plus prefers-reduced-motion compliance.',
       type: 'feature',
       status: 'todo',
-      assignee: 'GitHub Copilot',
+      assignee: 'Cursor',
       dueDate: getOffsetDateIso(4),
       createdDate: getOffsetDateIso(0),
       promptsUsed: 1,
       context: `## Context\n**Background**\nEnterprise tools require full keyboard operability and motion sensitivity.\n\n**Constraints**\n- Disable shortcuts when typing inside inputs or textareas\n\n**Tried so far**\n- Added tag-name guard on global keydown listener\n\n**Pick up**\nTest all shortcuts across Chrome and Safari.`,
-      contextTool: 'Cursor',
       contextUpdatedAt: new Date().toISOString(),
-      handoffHistory: ['GitHub Copilot'],
+      handoffHistory: ['Cursor'],
       decisions: [],
     },
   ];
 }
 
-const TASKS_STORAGE_KEY = 'vibeflow_tasks_v8';
-const ANCHORS_STORAGE_KEY = 'vibeflow_anchors_v8';
-const AI_METRICS_STORAGE_KEY = 'vibeflow_ai_metrics_v3';
+const TASKS_STORAGE_KEY = 'vibeflow_tasks_v9';
+const ANCHORS_STORAGE_KEY = 'vibeflow_anchors_v9';
+const AI_METRICS_STORAGE_KEY = 'vibeflow_ai_metrics_v4';
 
 function getInitials(name) {
   return name
@@ -239,18 +275,42 @@ function getContextScore(contextText = '') {
   return score;
 }
 
-function getCoachTip(contextText = '', tool = 'your AI') {
+function getCoachTip(contextText = '', tool = 'your AI teammate') {
   const text = contextText.toLowerCase();
   const hasBg = text.includes('**background**') && !text.includes('what are we building or fixing');
   const hasConstraints = text.includes('**constraints**') && text.length > 140;
   const hasTried = text.includes('**tried so far**') && !text.includes('initial setup complete');
   const hasPickUp = text.includes('**pick up**') && !text.includes('next step for the ai teammate');
 
-  if (!hasBg) return `Add 1 sentence under Background so ${tool || 'your AI'} knows the goal.`;
-  if (!hasConstraints) return `Good start — add 1 constraint so ${tool || 'your AI'} avoids guesswork.`;
-  if (!hasTried) return `Note what you already tried so ${tool || 'your AI'} doesn't repeat steps.`;
-  if (!hasPickUp) return `Finish with a clear 'Pick up' action for the next driver.`;
-  return `Prompt readiness 3/3 — ready to copy to ${tool || 'your AI'}.`;
+  if (!hasBg) return `Add 1 sentence under Background so ${tool} knows the goal.`;
+  if (!hasConstraints) return `Good start — add 1 constraint so ${tool} avoids guesswork.`;
+  if (!hasTried) return `Note what you already tried so ${tool} doesn't repeat steps.`;
+  if (!hasPickUp) return `Finish with a clear 'Pick up' action for ${tool}.`;
+  return `Prompt readiness 3/3 — ready to copy to ${tool}.`;
+}
+
+function recommendAiTeammate(title = '', description = '', aiMetrics = []) {
+  const text = `${title} ${description}`.toLowerCase();
+  let preferred = 'Claude';
+  let reason = 'highest overall 1-shot ship rate on your board';
+
+  if (text.includes('bug') || text.includes('fix') || text.includes('storage') || text.includes('css') || text.includes('debug') || text.includes('audit')) {
+    preferred = 'Cursor';
+    reason = 'strongest track record on state logic, debugging, and CSS';
+  } else if (text.includes('ux') || text.includes('token') || text.includes('design') || text.includes('color') || text.includes('accessibility') || text.includes('layout')) {
+    preferred = 'Gemini';
+    reason = 'top performer for UX heuristics, tokens, and design systems';
+  } else if (text.includes('portfolio') || text.includes('walkthrough') || text.includes('write') || text.includes('case study') || text.includes('copy')) {
+    preferred = 'ChatGPT';
+    reason = 'best fit for structuring narrative walkthroughs and UX copy';
+  } else if (text.includes('component') || text.includes('react') || text.includes('ui') || text.includes('modal') || text.includes('view')) {
+    preferred = 'Claude';
+    reason = 'highest 1-shot accuracy for clean React UI components';
+  }
+
+  const stat = aiMetrics.find((m) => m.tool === preferred);
+  const rate = stat ? Math.round((stat.tasksCompleted / Math.max(1, stat.totalPrompts)) * 100) : 75;
+  return { tool: preferred, reason, rate };
 }
 
 function getDueState(task, isNight) {
@@ -433,10 +493,10 @@ function Icon({ name, className = 'w-4 h-4' }) {
           <path d="M20 20l-3.5-3.5" />
         </svg>
       );
-    case 'wand':
+    case 'message':
       return (
         <svg {...props}>
-          <path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5" />
+          <path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 018.5-8.5h.5a8.5 8.5 0 018 8v.5z" />
         </svg>
       );
     case 'arrowUpRight':
@@ -450,7 +510,7 @@ function Icon({ name, className = 'w-4 h-4' }) {
   }
 }
 
-// Cute 3D Side-Profile Ladybug Mascot with BIGGER Expressive Eyes (White + Black clearly visible, NO leaf)
+// Cute 3D Side-Profile Ladybug Mascot with Large Expressive Eyes (NO leaf)
 function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
   const uid = useRef(`ladybug-${Math.random().toString(36).slice(2, 7)}`).current;
   return (
@@ -467,16 +527,13 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
         </radialGradient>
       </defs>
 
-      {/* Soft 3D Ground Shadow */}
       <ellipse cx="42" cy="61" rx="22" ry="4" fill="#161917" opacity="0.12" />
 
-      {/* Four Stubby Rounded Legs */}
       <rect x="20" y="45" width="7" height="11" rx="3.5" transform="rotate(14 20 45)" fill="#2B2D34" stroke="#161917" strokeWidth="2.4" />
       <rect x="33" y="47" width="7" height="11" rx="3.5" transform="rotate(6 33 47)" fill="#2B2D34" stroke="#161917" strokeWidth="2.4" />
       <rect x="46" y="46" width="7" height="11" rx="3.5" transform="rotate(-10 46 46)" fill="#2B2D34" stroke="#161917" strokeWidth="2.4" />
       <rect x="59" y="42" width="7" height="10" rx="3.5" transform="rotate(-24 59 42)" fill="#2B2D34" stroke="#161917" strokeWidth="2.4" />
 
-      {/* Fluttering Translucent Wings (When in flight) */}
       {flying && (
         <g className="animate-bug-wing">
           <ellipse cx="32" cy="15" rx="15" ry="7" transform="rotate(-22 32 15)" fill="#FFFFFF" fillOpacity="0.9" stroke="#CBD5E1" strokeWidth="1.6" />
@@ -484,7 +541,6 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
         </g>
       )}
 
-      {/* 3D Coral-Red Dome Shell */}
       <path
         d="M14 43C14 24 27 12 44 12C56 12 65 20 67 32C68 41 61 50 45 50C25 50 14 48 14 43Z"
         fill={`url(#${uid}-dome)`}
@@ -493,7 +549,6 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
         strokeLinecap="round"
       />
 
-      {/* Top Shell Wing Seam Curve */}
       <path
         d="M31 15C41 16 49 20 55 26"
         stroke="#161917"
@@ -501,7 +556,6 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
         strokeLinecap="round"
       />
 
-      {/* Classic Round Dark Spots on Shell */}
       <circle cx="23" cy="27" r="4.6" fill="#1E2025" />
       <circle cx="20" cy="39" r="4.2" fill="#1E2025" />
       <circle cx="32" cy="34" r="4.8" fill="#1E2025" />
@@ -509,7 +563,6 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
       <circle cx="43" cy="24" r="4.5" fill="#1E2025" />
       <ellipse cx="44" cy="14.2" rx="4.2" ry="2" fill="#1E2025" />
 
-      {/* 3D Glossy Specular Highlight Arcs on Shell */}
       <path
         d="M23 20C27 17 31 16 35 16"
         stroke="#FFD2CE"
@@ -518,13 +571,11 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
       />
       <circle cx="39" cy="16.5" r="1.6" fill="#FFD2CE" />
 
-      {/* Cute Curved Antennae with Round Tips */}
       <path d="M54 24C54 18 56 15 59 14" stroke="#161917" strokeWidth="2.4" strokeLinecap="round" />
       <circle cx="60" cy="13.5" r="2.6" fill="#2B2D34" stroke="#161917" strokeWidth="2" />
       <path d="M63 26C64 21 67 18 70 18" stroke="#161917" strokeWidth="2.4" strokeLinecap="round" />
       <circle cx="71" cy="17.5" r="2.6" fill="#2B2D34" stroke="#161917" strokeWidth="2" />
 
-      {/* Cute Rounded Charcoal Head */}
       <ellipse
         cx="62"
         cy="36"
@@ -535,24 +586,20 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
         strokeWidth="2.8"
       />
 
-      {/* BIGGER Expressive Cute Eyes (Visible White Sclera + Large Black Pupil + Bright Catchlights) */}
-      {/* Left Eye */}
+      {/* Big Expressive Eyes (White Sclera + Large Black Pupil + Bright Catchlights) */}
       <circle cx="57" cy="33.5" r="4.3" fill="#FFFFFF" stroke="#111215" strokeWidth="1.2" />
       <circle cx="57.7" cy="33.5" r="3.1" fill="#111215" />
       <circle cx="58.7" cy="32.2" r="1.45" fill="#FFFFFF" />
       <circle cx="56.5" cy="34.8" r="0.65" fill="#FFFFFF" />
 
-      {/* Right Eye */}
       <circle cx="69.5" cy="33.5" r="4.3" fill="#FFFFFF" stroke="#111215" strokeWidth="1.2" />
       <circle cx="68.8" cy="33.5" r="3.1" fill="#111215" />
       <circle cx="69.8" cy="32.2" r="1.45" fill="#FFFFFF" />
       <circle cx="67.6" cy="34.8" r="0.65" fill="#FFFFFF" />
 
-      {/* Rosy Coral-Pink Cheeks */}
       <ellipse cx="55.2" cy="40.2" rx="2.8" ry="1.6" fill="#F27A74" />
       <ellipse cx="71.5" cy="39.5" rx="2.8" ry="1.6" fill="#F27A74" />
 
-      {/* Cute Little Smile */}
       <path
         d="M61.5 39C62.8 41.2 65.5 41.2 66.8 38.8"
         stroke="#111215"
@@ -627,16 +674,12 @@ export default function App() {
   const [celebrateTaskId, setCelebrateTaskId] = useState(null);
   const [newDecision, setNewDecision] = useState('');
 
-  // Compact Mascot Quick-Helper Popover
-  const [mascotMenuOpen, setMascotMenuOpen] = useState(false);
+  const [aiReplyPaste, setAiReplyPaste] = useState('');
+  const [aiReplyOutcome, setAiReplyOutcome] = useState('worked');
+
+  // Ladybug Flight State: { key: number, mode: 'glide' | 'celebrate' }
   const [bugFlight, setBugFlight] = useState(null);
 
-  // New Prompt Outcome Form on Traditional Leaderboard
-  const [newLogTool, setNewLogTool] = useState('Claude');
-  const [newLogOutcome, setNewLogOutcome] = useState('worked');
-  const [newLogText, setNewLogText] = useState('');
-
-  // Soft Wing-Flutter Sound ('flutter' | 'off')
   const [soundMode, setSoundMode] = useState('flutter');
   const audioCtxRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -648,13 +691,12 @@ export default function App() {
     description: '',
     type: 'feature',
     status: 'todo',
-    assignee: TEAM[0],
+    assignee: AI_TEAMMATES[0],
     dueDate: '',
     promptsUsed: 1,
     context: DEFAULT_CONTEXT_TEMPLATE,
-    contextTool: 'Claude',
     contextUpdatedAt: null,
-    handoffHistory: [TEAM[0]],
+    handoffHistory: [AI_TEAMMATES[0]],
     decisions: [],
   });
 
@@ -702,7 +744,7 @@ export default function App() {
     for (let i = 0; i < bufferSize; i++) {
       const t = i / sampleRate;
       const envelope = Math.sin((Math.PI * t) / durationSec);
-      const wingbeat = 0.55 + 0.45 * Math.sin(2 * Math.PI * 28 * t);
+      const wingbeat = 0.55 + 0.45 * Math.sin(2 * Math.PI * 26 * t);
       const white = Math.random() * 2 - 1;
       data[i] = white * envelope * wingbeat * 0.22;
     }
@@ -724,14 +766,14 @@ export default function App() {
     noise.start(now);
   };
 
-  // Natural Off-Screen Double-Loop Flight
-  const triggerLadybugDoubleLoop = (duration = 1.35) => {
+  // Smooth Stable Glide ('glide') or Celebratory Confetti Hover ('celebrate')
+  const triggerLadybugFlight = (mode = 'glide', duration = 1.25) => {
     const flightKey = Date.now();
-    setBugFlight({ key: flightKey });
+    setBugFlight({ key: flightKey, mode });
     playWingFlutterSound(duration);
     setTimeout(() => {
       setBugFlight((curr) => (curr?.key === flightKey ? null : curr));
-    }, 2850);
+    }, mode === 'celebrate' ? 3450 : 3250);
   };
 
   useEffect(() => {
@@ -739,9 +781,8 @@ export default function App() {
       const tag = e.target.tagName.toLowerCase();
       const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
 
-      if (e.key === 'Escape') {
-        if (isModalOpen) closeModal();
-        if (mascotMenuOpen) setMascotMenuOpen(false);
+      if (e.key === 'Escape' && isModalOpen) {
+        closeModal();
         return;
       }
       if (isTyping) return;
@@ -759,7 +800,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isModalOpen, mascotMenuOpen]);
+  }, [isModalOpen]);
 
   const showToast = (message, undoTask = null) => {
     setToast({ message, undoTask });
@@ -782,32 +823,8 @@ export default function App() {
     setFilterType('ALL');
     setSearchQuery('');
     setFocusMode(false);
-    triggerLadybugDoubleLoop(1.1);
+    triggerLadybugFlight('glide', 1.1);
     showToast('Garden workspace restored.');
-  };
-
-  // Mascot One-Click Time-Saver: Auto-fills missing prompt sections across all cards
-  const handleAutoEnrichContexts = () => {
-    let enrichedCount = 0;
-    const nowIso = new Date().toISOString();
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (getContextScore(t.context) >= 3) return t;
-        enrichedCount += 1;
-        return {
-          ...t,
-          contextUpdatedAt: nowIso,
-          context: `## Context\n**Background**\n${t.description || t.title}\n\n**Constraints**\n- Keep UI calm and consistent with DESIGN.md\n- Persist state in localStorage\n\n**Tried so far**\n- Scoped task requirements and assignee\n\n**Pick up**\nImplement and verify "${t.title}".`,
-        };
-      })
-    );
-    setMascotMenuOpen(false);
-    triggerLadybugDoubleLoop(1.2);
-    showToast(
-      enrichedCount > 0
-        ? `Auto-filled prompt context on ${enrichedCount} card${enrichedCount > 1 ? 's' : ''}!`
-        : 'All cards already have 3/3 prompt readiness!'
-    );
   };
 
   const handleAnchorChange = (id, newUrl) => {
@@ -824,8 +841,7 @@ export default function App() {
       `# Task: ${taskObj.title}`,
       `- **Type:** ${taskObj.type.toUpperCase()}`,
       `- **Status:** ${taskObj.status}`,
-      `- **Driver:** ${taskObj.assignee}`,
-      taskObj.contextTool ? `- **AI Tool:** ${taskObj.contextTool}` : null,
+      `- **AI Teammate:** ${taskObj.assignee}`,
       '',
       '### Description',
       taskObj.description || 'No description provided.',
@@ -843,8 +859,24 @@ export default function App() {
       await navigator.clipboard.writeText(buildPromptMarkdown(taskObj));
       setCopiedId(idKey);
       setTimeout(() => setCopiedId(null), 1600);
-      triggerLadybugDoubleLoop(1.2);
-      showToast('Context copied — paste straight into your AI chat.');
+
+      if (taskObj.id) {
+        setTasks((prev) =>
+          prev.map((t) =>
+            t.id === taskObj.id ? { ...t, promptsUsed: (t.promptsUsed || 1) + 1 } : t
+          )
+        );
+      }
+      if (taskObj.assignee) {
+        setAiMetrics((prev) =>
+          prev.map((m) =>
+            m.tool === taskObj.assignee ? { ...m, totalPrompts: m.totalPrompts + 1 } : m
+          )
+        );
+      }
+
+      triggerLadybugFlight('glide', 1.2);
+      showToast(`Context copied for ${taskObj.assignee} (+1 prompt tracked).`);
     } catch {
       showToast('Clipboard blocked by browser.');
     }
@@ -853,18 +885,19 @@ export default function App() {
   const openCreateModal = (defaultStage = 'todo') => {
     setEditingTaskId(null);
     setNewDecision('');
+    setAiReplyPaste('');
+    setAiReplyOutcome('worked');
     setFormData({
       title: '',
       description: '',
       type: 'feature',
       status: defaultStage,
-      assignee: TEAM[0],
+      assignee: AI_TEAMMATES[0],
       dueDate: getOffsetDateIso(1),
       promptsUsed: 1,
       context: DEFAULT_CONTEXT_TEMPLATE,
-      contextTool: 'Claude',
       contextUpdatedAt: new Date().toISOString(),
-      handoffHistory: [TEAM[0]],
+      handoffHistory: [AI_TEAMMATES[0]],
       decisions: [],
     });
     setIsModalOpen(true);
@@ -873,18 +906,19 @@ export default function App() {
   const openEditModal = (task) => {
     setEditingTaskId(task.id);
     setNewDecision('');
+    setAiReplyPaste('');
+    setAiReplyOutcome('worked');
     setFormData({
       title: task.title,
       description: task.description || '',
       type: task.type || 'feature',
       status: task.status || 'todo',
-      assignee: task.assignee || TEAM[0],
+      assignee: task.assignee || AI_TEAMMATES[0],
       dueDate: task.dueDate || '',
       promptsUsed: task.promptsUsed || 1,
       context: task.context ?? DEFAULT_CONTEXT_TEMPLATE,
-      contextTool: task.contextTool || 'Claude',
       contextUpdatedAt: task.contextUpdatedAt || null,
-      handoffHistory: task.handoffHistory || [task.assignee || TEAM[0]],
+      handoffHistory: task.handoffHistory || [task.assignee || AI_TEAMMATES[0]],
       decisions: task.decisions || [],
     });
     setIsModalOpen(true);
@@ -904,24 +938,39 @@ export default function App() {
     setNewDecision('');
   };
 
-  const handleAddAiPromptLog = (e) => {
-    e.preventDefault();
-    if (!newLogText.trim()) return;
+  const handleAutoLogAiReply = () => {
+    if (!aiReplyPaste.trim()) return;
+    const firstSentence = aiReplyPaste.trim().split(/[\n.!?]/)[0].slice(0, 110);
+    const summaryLine =
+      aiReplyOutcome === 'worked'
+        ? `${formData.assignee} shipped: "${firstSentence}"`
+        : `${formData.assignee} retry needed: "${firstSentence}"`;
+
+    setFormData((prev) => ({
+      ...prev,
+      decisions: [...(prev.decisions || []), summaryLine],
+      context: prev.context.includes('**Tried so far**')
+        ? prev.context.replace('**Tried so far**', `**Tried so far**\n- ${summaryLine}`)
+        : `${prev.context}\n\n- ${summaryLine}`,
+      contextUpdatedAt: new Date().toISOString(),
+    }));
+
     setAiMetrics((prev) =>
-      prev.map((item) => {
-        if (item.tool !== newLogTool) return item;
+      prev.map((m) => {
+        if (m.tool !== formData.assignee) return m;
         return {
-          ...item,
-          totalPrompts: item.totalPrompts + 1,
-          tasksCompleted: newLogOutcome === 'worked' ? item.tasksCompleted + 1 : item.tasksCompleted,
-          workedPrompt: newLogOutcome === 'worked' ? newLogText.trim() : item.workedPrompt,
-          failedPrompt: newLogOutcome === 'failed' ? newLogText.trim() : item.failedPrompt,
+          ...m,
+          totalPrompts: m.totalPrompts + 1,
+          tasksCompleted: aiReplyOutcome === 'worked' ? m.tasksCompleted + 1 : m.tasksCompleted,
+          workedPrompt: aiReplyOutcome === 'worked' ? firstSentence : m.workedPrompt,
+          failedPrompt: aiReplyOutcome === 'retry' ? firstSentence : m.failedPrompt,
         };
       })
     );
-    setNewLogText('');
-    triggerLadybugDoubleLoop(1.1);
-    showToast(`Updated ${newLogTool} on the AI Leaderboard.`);
+
+    setAiReplyPaste('');
+    playWingFlutterSound(0.55);
+    showToast(`Auto-logged ${formData.assignee}'s outcome & updated Leaderboard.`);
   };
 
   const handleSaveTask = (e) => {
@@ -930,12 +979,13 @@ export default function App() {
     const nowIso = new Date().toISOString();
 
     if (editingTaskId) {
+      const existing = tasks.find((t) => t.id === editingTaskId);
+      const justShipped = existing && existing.status !== 'done' && formData.status === 'done';
+
       setTasks((prev) =>
         prev.map((t) => {
           if (t.id !== editingTaskId) return t;
-          const contextChanged =
-            (t.context || '') !== formData.context ||
-            (t.contextTool || '') !== formData.contextTool;
+          const contextChanged = (t.context || '') !== formData.context;
           const prevTrail = t.handoffHistory || [t.assignee];
           const updatedTrail =
             prevTrail[prevTrail.length - 1] === formData.assignee
@@ -952,17 +1002,22 @@ export default function App() {
             dueDate: formData.dueDate || null,
             promptsUsed: Number(formData.promptsUsed) || 1,
             context: formData.context,
-            contextTool: formData.contextTool || null,
             contextUpdatedAt: contextChanged ? nowIso : t.contextUpdatedAt || nowIso,
             handoffHistory: updatedTrail,
             decisions: formData.decisions || [],
           };
         })
       );
-      if (formData.status === 'done') {
+
+      if (justShipped) {
+        setAiMetrics((prev) =>
+          prev.map((m) =>
+            m.tool === formData.assignee ? { ...m, tasksCompleted: m.tasksCompleted + 1 } : m
+          )
+        );
         setCelebrateTaskId(editingTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
-        triggerLadybugDoubleLoop(1.4);
+        triggerLadybugFlight('celebrate', 1.45);
       }
     } else {
       const newTask = {
@@ -976,13 +1031,12 @@ export default function App() {
         createdDate: nowIso.split('T')[0],
         promptsUsed: Number(formData.promptsUsed) || 1,
         context: formData.context,
-        contextTool: formData.contextTool || null,
         contextUpdatedAt: nowIso,
         handoffHistory: [formData.assignee],
         decisions: formData.decisions || [],
       };
       setTasks((prev) => [newTask, ...prev]);
-      triggerLadybugDoubleLoop(1.1);
+      triggerLadybugFlight('glide', 1.15);
     }
     closeModal();
   };
@@ -1010,8 +1064,8 @@ export default function App() {
         return { ...t, assignee: newAssignee, handoffHistory: updatedTrail };
       })
     );
-    triggerLadybugDoubleLoop(1.1);
-    showToast(`Handed off to ${newAssignee}`);
+    triggerLadybugFlight('glide', 1.15);
+    showToast(`Baton passed to ${newAssignee}`);
   };
 
   const handleDragStart = (e, taskId) => {
@@ -1027,14 +1081,25 @@ export default function App() {
   const handleDrop = (e, targetStageId) => {
     e.preventDefault();
     if (draggedTaskId) {
+      const movedTask = tasks.find((t) => t.id === draggedTaskId);
+      const alreadyDone = movedTask?.status === 'done';
+
       setTasks((prev) =>
         prev.map((t) => (t.id === draggedTaskId ? { ...t, status: targetStageId } : t))
       );
+
       if (targetStageId === 'done') {
+        if (!alreadyDone && movedTask?.assignee) {
+          setAiMetrics((prev) =>
+            prev.map((m) =>
+              m.tool === movedTask.assignee ? { ...m, tasksCompleted: m.tasksCompleted + 1 } : m
+            )
+          );
+        }
         setCelebrateTaskId(draggedTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
         const msg = WIN_MESSAGES[Math.floor(Math.random() * WIN_MESSAGES.length)];
-        triggerLadybugDoubleLoop(1.4);
+        triggerLadybugFlight('celebrate', 1.45);
         showToast(msg);
       } else {
         const label = STAGES.find((s) => s.id === targetStageId)?.label || targetStageId;
@@ -1058,6 +1123,9 @@ export default function App() {
   });
 
   const completedCount = tasks.filter((t) => t.status === 'done').length;
+  const reviewCount = tasks.filter((t) => t.status === 'review').length;
+  const inProgressCount = tasks.filter((t) => t.status === 'in-progress').length;
+
   const weightedPoints = tasks.reduce((acc, t) => {
     if (t.status === 'done') return acc + 1;
     if (t.status === 'review') return acc + 0.7;
@@ -1066,16 +1134,20 @@ export default function App() {
   }, 0);
   const momentumPct = tasks.length ? Math.round((weightedPoints / tasks.length) * 100) : 0;
 
-  // Traditional Leaderboard Ranking (Highest Tasks-per-Prompt Efficiency first)
   const rankedAiTools = [...aiMetrics].sort(
     (a, b) => b.tasksCompleted / b.totalPrompts - a.tasksCompleted / a.totalPrompts
   );
 
-  const lowContextCount = tasks.filter((t) => t.status !== 'done' && getContextScore(t.context) < 3).length;
-  const mascotHint =
-    lowContextCount > 0
-      ? `${lowContextCount} card${lowContextCount > 1 ? 's' : ''} have incomplete prompt templates.`
-      : `All cards are 3/3 prompt-ready! ${rankedAiTools[0]?.tool} leads the board.`;
+  const topAi = rankedAiTools[0];
+  const topAiRate = topAi ? Math.round((topAi.tasksCompleted / Math.max(1, topAi.totalPrompts)) * 100) : 0;
+  const standupLine =
+    reviewCount > 0
+      ? `${reviewCount} task${reviewCount > 1 ? 's' : ''} in Review awaiting your sign-off · ${topAi?.tool} leads your AI team with a ${topAiRate}% 1-shot rate.`
+      : inProgressCount > 0
+      ? `${inProgressCount} active task${inProgressCount > 1 ? 's' : ''} running with your AI teammates · ${topAi?.tool} is #1 on your Leaderboard.`
+      : `All caught up! ${completedCount} tasks shipped with ${topAi?.tool} leading efficiency.`;
+
+  const matchmaker = recommendAiTeammate(formData.title, formData.description, aiMetrics);
 
   const next7Days = getNext7Days();
   const glassClass = isNight ? 'glass-surface-night' : 'glass-surface-day';
@@ -1088,14 +1160,33 @@ export default function App() {
 
   return (
     <div className={`${isNight ? 'theme-twilight' : 'theme-daylight'} min-h-screen font-body transition-colors duration-300 flex flex-col lg:flex-row`}>
-      {/* LARGE CUTE 3D LADYBUG FLYING NATURAL DOUBLE-LOOP PATH & EXITING OFF-FRAME */}
+      {/* SMOOTH STABLE 3D LADYBUG FLIGHT + CONFETTI BURST ON DONE */}
       {bugFlight && (
-        <div key={bugFlight.key} aria-hidden="true" className="animate-bug-loop-path">
-          <CuteLadybugMascot className="w-20 h-20 drop-shadow-xl" flying={true} />
+        <div
+          key={bugFlight.key}
+          aria-hidden="true"
+          className={bugFlight.mode === 'celebrate' ? 'animate-bug-celebrate' : 'animate-bug-glide'}
+        >
+          <div className="relative flex items-center justify-center">
+            {bugFlight.mode === 'celebrate' &&
+              CONFETTI_PETALS.map((petal, idx) => (
+                <span
+                  key={idx}
+                  className={`confetti-piece ${petal.shape}`}
+                  style={{
+                    backgroundColor: petal.color,
+                    '--tx': petal.tx,
+                    '--ty': petal.ty,
+                    '--rot': petal.rot,
+                  }}
+                />
+              ))}
+            <CuteLadybugMascot className="w-24 h-24 drop-shadow-xl" flying={true} />
+          </div>
         </div>
       )}
 
-      {/* Toast Notification (Obsidian Black CTA) */}
+      {/* Toast Notification */}
       {toast && (
         <div className="animate-toast fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#161917] text-white text-xs font-medium shadow-xl border border-white/15">
           <span>{toast.message}</span>
@@ -1113,12 +1204,12 @@ export default function App() {
 
       {/* GEMINI-STYLE PUSH EXPANDABLE SIDEBAR */}
       <aside
-        className={`${glassClass} relative shrink-0 lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between p-3.5 border-b lg:border-b-0 lg:border-r transition-all duration-300 ease-out ${
+        className={`${glassClass} shrink-0 lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between p-3.5 border-b lg:border-b-0 lg:border-r transition-all duration-300 ease-out ${
           isNight ? 'border-white/10' : 'border-black/6'
         } ${sidebarExpanded ? 'w-full lg:w-64' : 'w-full lg:w-[74px]'}`}
       >
         <div className="space-y-5">
-          {/* Top Hamburger Toggle + Brand + Ladybug Helper Popover */}
+          {/* Top Hamburger Toggle + Brand + Pure Flight Ladybug */}
           <div className={`flex items-center ${sidebarExpanded ? 'justify-between px-1' : 'flex-col gap-3'} pt-1`}>
             <div className="flex items-center gap-2.5">
               <button
@@ -1140,64 +1231,16 @@ export default function App() {
               )}
             </div>
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setMascotMenuOpen((prev) => !prev);
-                  playWingFlutterSound(0.45);
-                }}
-                title="Ladybug Garden Helper"
-                className={`p-1 rounded-full transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
-                  isNight ? 'hover:bg-white/10' : 'hover:bg-black/5'
-                }`}
-              >
-                <CuteLadybugMascot className="w-10 h-10 animate-bug-idle" />
-              </button>
-
-              {/* Compact Floating Mascot Quick-Helper Popover */}
-              {mascotMenuOpen && (
-                <div
-                  className={`absolute left-0 lg:left-12 top-11 z-50 w-72 rounded-2xl p-4 shadow-2xl border ${
-                    isNight ? 'bg-[#1B231E] border-white/15 text-gray-100' : 'bg-white border-black/10 text-[#161917]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold font-heading">Ladybug Helper</span>
-                    <button
-                      type="button"
-                      onClick={() => setMascotMenuOpen(false)}
-                      className={`text-xs cursor-pointer ${mutedText}`}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                  <p className={`text-xs leading-relaxed mb-3 ${mutedText}`}>{mascotHint}</p>
-                  <div className="space-y-1.5">
-                    <button
-                      type="button"
-                      onClick={handleAutoEnrichContexts}
-                      className="w-full py-2 px-3 rounded-xl bg-[#161917] text-white text-xs font-semibold hover:bg-[#2A2F2C] flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Icon name="wand" className="w-3.5 h-3.5" />
-                      <span>Auto-Fill Empty Prompts</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMascotMenuOpen(false);
-                        triggerLadybugDoubleLoop(1.3);
-                      }}
-                      className={`w-full py-1.5 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
-                        isNight ? 'bg-white/10 text-gray-200 hover:bg-white/15' : 'bg-[#EEF3EB] text-[#161917] hover:bg-black/10'
-                      }`}
-                    >
-                      Fly Across Garden
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => triggerLadybugFlight('glide', 1.25)}
+              title="Click Ladybug to glide smoothly across the garden!"
+              className={`p-1 rounded-full transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
+                isNight ? 'hover:bg-white/10' : 'hover:bg-black/5'
+              }`}
+            >
+              <CuteLadybugMascot className="w-10 h-10 animate-bug-idle" />
+            </button>
           </div>
 
           {/* Primary Black CTA */}
@@ -1381,16 +1424,19 @@ export default function App() {
       {/* MAIN CONTENT AREA */}
       <div className="flex-1 min-w-0 p-4 sm:p-6 md:p-8">
         <div className="max-w-[1380px] mx-auto">
-          {/* Clean Header with Botanical Sage & Charcoal Momentum Bar */}
+          {/* Header with Morning Garden Standup Companion */}
           <header className={`${glassClass} rounded-[26px] p-5 sm:p-6 mb-6`}>
             <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
               <div>
                 <h1 className={`text-2xl sm:text-3xl font-bold font-heading tracking-tight ${primaryText}`}>
                   Ready to build, Rutuja?
                 </h1>
-                <p className={`text-xs sm:text-sm mt-1 ${mutedText}`}>
-                  {completedCount} of {tasks.length} tasks shipped · {momentumPct}% garden momentum
-                </p>
+                <div className="flex items-center gap-2 mt-1.5">
+                  <CuteLadybugMascot className="w-6 h-6 shrink-0" />
+                  <p className={`text-xs sm:text-sm ${mutedText}`}>
+                    {standupLine}
+                  </p>
+                </div>
               </div>
 
               <div className="flex items-center gap-2.5">
@@ -1421,10 +1467,11 @@ export default function App() {
               </div>
             </div>
 
-            {/* Calm Garden Sage -> Forest -> Charcoal Momentum Bar */}
             <div>
               <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
-                <span className={mutedText}>Sprint Momentum</span>
+                <span className={mutedText}>
+                  Sprint Momentum ({completedCount} of {tasks.length} shipped)
+                </span>
                 <span className={`font-bold ${primaryText}`}>{momentumPct}%</span>
               </div>
               <div className={`w-full h-2.5 rounded-full overflow-hidden ${isNight ? 'bg-white/10' : 'bg-black/8'}`}>
@@ -1495,11 +1542,11 @@ export default function App() {
             </section>
           )}
 
-          {/* Driver Filter Strip */}
+          {/* Unified AI Teammates Filter Strip */}
           {viewMode !== 'scoreboard' && (
             <section className="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`text-xs font-semibold mr-1 ${mutedText}`}>Drivers:</span>
+                <span className={`text-xs font-semibold mr-1 ${mutedText}`}>AI Teammates:</span>
                 <button
                   type="button"
                   onClick={() => setFilterAssignee('ALL')}
@@ -1513,16 +1560,16 @@ export default function App() {
                 >
                   All ({tasks.length})
                 </button>
-                {TEAM.map((member) => {
+                {AI_TEAMMATES.map((ai) => {
                   const activeCount = tasks.filter(
-                    (t) => t.assignee === member && t.status !== 'done'
+                    (t) => t.assignee === ai && t.status !== 'done'
                   ).length;
-                  const isSelected = filterAssignee === member;
+                  const isSelected = filterAssignee === ai;
                   return (
                     <button
-                      key={member}
+                      key={ai}
                       type="button"
-                      onClick={() => setFilterAssignee(isSelected ? 'ALL' : member)}
+                      onClick={() => setFilterAssignee(isSelected ? 'ALL' : ai)}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-[#161917] text-white'
@@ -1536,9 +1583,9 @@ export default function App() {
                           isSelected ? 'bg-white/20 text-white' : 'bg-[#E5ECE1] text-[#161917]'
                         }`}
                       >
-                        {getInitials(member)}
+                        {getInitials(ai)}
                       </span>
-                      <span className="font-semibold">{member}</span>
+                      <span className="font-semibold">{ai}</span>
                       <span className="text-[11px] opacity-75">({activeCount})</span>
                     </button>
                   );
@@ -1649,7 +1696,7 @@ export default function App() {
                                 </button>
 
                                 <div
-                                  title={`Prompt readiness: ${contextScore}/3 sections filled`}
+                                  title={`Prompt readiness: ${contextScore}/3 sections filled · ${task.promptsUsed || 1} prompt(s)`}
                                   className="flex items-center gap-1"
                                 >
                                   {[1, 2, 3].map((bar) => (
@@ -1689,7 +1736,7 @@ export default function App() {
                                 </div>
 
                                 <select
-                                  aria-label="Hand off task"
+                                  aria-label="Hand off to AI teammate"
                                   value={task.assignee}
                                   onChange={(e) => handleQuickHandoff(e, task.id, e.target.value)}
                                   className={`text-[11px] rounded-full px-2 py-1 focus:outline-none cursor-pointer ${
@@ -1698,9 +1745,9 @@ export default function App() {
                                       : 'bg-[#F2F6F0] text-[#4A5A4E] hover:text-[#161917]'
                                   }`}
                                 >
-                                  {TEAM.map((member) => (
-                                    <option key={member} value={member}>
-                                      → {member.split(' ')[0]}
+                                  {AI_TEAMMATES.map((ai) => (
+                                    <option key={ai} value={ai}>
+                                      → {ai.split(' ')[0]}
                                     </option>
                                   ))}
                                 </select>
@@ -1781,33 +1828,32 @@ export default function App() {
             </main>
           )}
 
-          {/* VIEW 3: TRADITIONAL AI LEADERBOARD TABLE */}
+          {/* VIEW 3: AUTOMATED TRADITIONAL AI LEADERBOARD TABLE */}
           {viewMode === 'scoreboard' && (
-            <main className="space-y-6">
+            <main>
               <section className={`${glassClass} rounded-[26px] overflow-hidden`}>
                 <div className={`px-6 py-5 border-b flex flex-wrap items-center justify-between gap-4 ${isNight ? 'border-white/10' : 'border-black/8'}`}>
                   <div className="flex items-center gap-3.5">
                     <CuteLadybugMascot className="w-12 h-12 shrink-0 animate-bug-idle" />
                     <div>
                       <h2 className={`text-lg font-bold font-heading ${primaryText}`}>
-                        AI Tool Efficiency Leaderboard
+                        AI Teammate Leaderboard
                       </h2>
                       <p className={`text-xs mt-0.5 ${mutedText}`}>
-                        Ranked by tasks shipped per prompt — showing which prompt patterns worked vs. caused retries.
+                        Automatically updated whenever you copy prompt context or ship tasks to Done.
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Traditional Scannable Leaderboard Table */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className={`text-[11px] font-bold uppercase tracking-wider border-b ${isNight ? 'border-white/10 text-gray-400 bg-white/5' : 'border-black/8 text-[#5A6B5E] bg-[#F6F9F4]'}`}>
                         <th className="py-3.5 px-6">Rank</th>
-                        <th className="py-3.5 px-4">AI Tool</th>
-                        <th className="py-3.5 px-4 text-center">Tasks Done</th>
-                        <th className="py-3.5 px-4 text-center">Prompts</th>
+                        <th className="py-3.5 px-4">AI Teammate</th>
+                        <th className="py-3.5 px-4 text-center">Tasks Shipped</th>
+                        <th className="py-3.5 px-4 text-center">Prompts Used</th>
                         <th className="py-3.5 px-4 text-center">1-Shot Rate</th>
                         <th className="py-3.5 px-4">Prompt Pattern That Worked</th>
                         <th className="py-3.5 px-6">What Needed Rework</th>
@@ -1815,7 +1861,7 @@ export default function App() {
                     </thead>
                     <tbody className={`divide-y text-xs ${isNight ? 'divide-white/8' : 'divide-black/6'}`}>
                       {rankedAiTools.map((ai, index) => {
-                        const rate = Math.round((ai.tasksCompleted / ai.totalPrompts) * 100);
+                        const rate = Math.round((ai.tasksCompleted / Math.max(1, ai.totalPrompts)) * 100);
                         const isTop = index === 0;
                         return (
                           <tr
@@ -1837,8 +1883,11 @@ export default function App() {
                                 {index + 1}
                               </span>
                             </td>
-                            <td className={`py-4 px-4 font-bold font-heading text-sm ${primaryText}`}>
-                              {ai.tool}
+                            <td className="py-4 px-4">
+                              <div className={`font-bold font-heading text-sm ${primaryText}`}>
+                                {ai.tool}
+                              </div>
+                              <div className={`text-[11px] ${mutedText}`}>{ai.specialty}</div>
                             </td>
                             <td className={`py-4 px-4 text-center font-semibold ${primaryText}`}>
                               {ai.tasksCompleted}
@@ -1869,54 +1918,6 @@ export default function App() {
                     </tbody>
                   </table>
                 </div>
-              </section>
-
-              {/* Compact Log New Prompt Result Form */}
-              <section className={`${glassClass} rounded-[24px] p-5`}>
-                <h3 className={`text-xs font-bold font-heading uppercase tracking-wider mb-3 ${mutedText}`}>
-                  Record Prompt Outcome
-                </h3>
-                <form onSubmit={handleAddAiPromptLog} className="flex flex-wrap items-center gap-2.5">
-                  <select
-                    value={newLogTool}
-                    onChange={(e) => setNewLogTool(e.target.value)}
-                    className={`rounded-full px-3.5 py-2 text-xs font-semibold ${
-                      isNight ? 'bg-white/10 text-white border border-white/10' : 'bg-white text-[#161917] border border-black/10'
-                    }`}
-                  >
-                    {aiMetrics.map((m) => (
-                      <option key={m.tool} value={m.tool}>{m.tool}</option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={newLogOutcome}
-                    onChange={(e) => setNewLogOutcome(e.target.value)}
-                    className={`rounded-full px-3.5 py-2 text-xs font-semibold ${
-                      isNight ? 'bg-white/10 text-white border border-white/10' : 'bg-white text-[#161917] border border-black/10'
-                    }`}
-                  >
-                    <option value="worked">Prompt Worked (Shipped Task)</option>
-                    <option value="failed">Prompt Needed Retry</option>
-                  </select>
-
-                  <input
-                    type="text"
-                    placeholder="Note what worked or failed in that prompt..."
-                    value={newLogText}
-                    onChange={(e) => setNewLogText(e.target.value)}
-                    className={`flex-1 min-w-[220px] rounded-full px-4 py-2 text-xs focus:outline-none ${
-                      isNight ? 'bg-white/10 text-white border border-white/10' : 'bg-white text-[#161917] border border-black/10'
-                    }`}
-                  />
-
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-full bg-[#161917] text-white text-xs font-semibold hover:bg-[#2A2F2C] cursor-pointer"
-                  >
-                    Log Result
-                  </button>
-                </form>
               </section>
             </main>
           )}
@@ -1953,6 +1954,7 @@ export default function App() {
                 <input
                   type="text"
                   required
+                  placeholder="e.g., Fix mobile navigation alignment"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   className={`w-full rounded-xl px-3 py-2 text-sm focus:outline-none ${
@@ -1972,6 +1974,29 @@ export default function App() {
                   }`}
                 />
               </div>
+
+              {/* Smart AI Matchmaker Suggestion Pill */}
+              {formData.title.trim().length > 2 && formData.assignee !== matchmaker.tool && (
+                <div className={`flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs border ${
+                  isNight
+                    ? 'bg-white/8 border-white/15 text-gray-200'
+                    : 'bg-[#F2F6F0] border-[#D3E0CE] text-[#161917]'
+                }`}>
+                  <div className="flex items-center gap-2.5">
+                    <CuteLadybugMascot className="w-7 h-7 shrink-0" />
+                    <span>
+                      <strong>Matchmaker:</strong> {matchmaker.tool} ({matchmaker.rate}% 1-shot rate) is {matchmaker.reason}.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, assignee: matchmaker.tool })}
+                    className="px-3 py-1 rounded-full bg-[#161917] text-white text-[11px] font-semibold hover:bg-[#2A2F2C] cursor-pointer"
+                  >
+                    Assign {matchmaker.tool}
+                  </button>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
@@ -2004,7 +2029,7 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Driver</label>
+                  <label className="block text-xs font-semibold mb-1">AI Teammate</label>
                   <select
                     value={formData.assignee}
                     onChange={(e) => setFormData({ ...formData, assignee: e.target.value })}
@@ -2012,8 +2037,8 @@ export default function App() {
                       isNight ? 'bg-white/10 border border-white/10 text-white' : 'bg-[#F4F7F2] border border-black/10 text-[#161917]'
                     }`}
                   >
-                    {TEAM.map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                    {AI_TEAMMATES.map((ai) => (
+                      <option key={ai} value={ai}>{ai}</option>
                     ))}
                   </select>
                 </div>
@@ -2031,14 +2056,53 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Paste AI Reply & Auto-Log */}
+              <div className={`pt-3 border-t ${isNight ? 'border-white/10' : 'border-black/10'}`}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold flex items-center gap-1.5">
+                    <Icon name="message" className="w-3.5 h-3.5" />
+                    <span>Paste {formData.assignee}&apos;s Reply / Outcome (Auto-Logs &amp; Scores)</span>
+                  </label>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    placeholder={`Paste what ${formData.assignee} delivered or where it got stuck...`}
+                    value={aiReplyPaste}
+                    onChange={(e) => setAiReplyPaste(e.target.value)}
+                    className={`flex-1 min-w-[200px] rounded-xl px-3 py-1.5 text-xs focus:outline-none ${
+                      isNight ? 'bg-white/10 border border-white/10 text-white' : 'bg-[#F4F7F2] border border-black/10 text-[#161917] focus:bg-white'
+                    }`}
+                  />
+                  <select
+                    value={aiReplyOutcome}
+                    onChange={(e) => setAiReplyOutcome(e.target.value)}
+                    className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
+                      isNight ? 'bg-white/10 border border-white/10 text-white' : 'bg-[#F4F7F2] border border-black/10 text-[#161917]'
+                    }`}
+                  >
+                    <option value="worked">Worked ✓</option>
+                    <option value="retry">Needed Retry</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleAutoLogAiReply}
+                    className="px-3 py-1.5 rounded-xl bg-[#161917] text-white text-xs font-semibold hover:bg-[#2A2F2C] cursor-pointer"
+                  >
+                    Auto-Log
+                  </button>
+                </div>
+              </div>
+
+              {/* Decision Log */}
               <div className={`pt-2 border-t ${isNight ? 'border-white/10' : 'border-black/10'}`}>
                 <label className="block text-xs font-semibold mb-1.5">
-                  Decision Log (Why we pivoted / trade-offs)
+                  Decision Log
                 </label>
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
-                    placeholder="e.g., Added botanical garden palette with obsidian black CTAs..."
+                    placeholder="Add a manual design trade-off or pivot note..."
                     value={newDecision}
                     onChange={(e) => setNewDecision(e.target.value)}
                     onKeyDown={(e) => {
@@ -2070,6 +2134,7 @@ export default function App() {
                 )}
               </div>
 
+              {/* Prompt Context */}
               <div className={`pt-2 border-t ${isNight ? 'border-white/10' : 'border-black/10'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
@@ -2095,7 +2160,7 @@ export default function App() {
                     : 'bg-[#F4F7F2] border-black/8 text-[#161917]'
                 }`}>
                   <CuteLadybugMascot className="w-7 h-7 shrink-0" />
-                  <span>{getCoachTip(formData.context, formData.contextTool)}</span>
+                  <span>{getCoachTip(formData.context, formData.assignee)}</span>
                 </div>
 
                 <textarea
@@ -2112,28 +2177,6 @@ export default function App() {
                     isNight ? 'bg-white/10 border border-white/10 text-white' : 'bg-[#F4F7F2] border border-black/10 text-[#161917] focus:bg-white'
                   }`}
                 />
-
-                <div className="mt-2 flex items-center justify-between gap-3">
-                  <label className={`text-xs ${mutedText}`}>AI Tool:</label>
-                  <select
-                    value={formData.contextTool || ''}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        contextTool: e.target.value,
-                        contextUpdatedAt: new Date().toISOString(),
-                      })
-                    }
-                    className={`w-44 rounded-xl px-2.5 py-1.5 text-xs ${
-                      isNight ? 'bg-white/10 border border-white/10 text-white' : 'bg-[#F4F7F2] border border-black/10 text-[#161917]'
-                    }`}
-                  >
-                    <option value="">None</option>
-                    {AI_TOOLS.map((tool) => (
-                      <option key={tool} value={tool}>{tool}</option>
-                    ))}
-                  </select>
-                </div>
               </div>
 
               <div className={`pt-4 border-t flex items-center justify-between ${isNight ? 'border-white/10' : 'border-black/10'}`}>
