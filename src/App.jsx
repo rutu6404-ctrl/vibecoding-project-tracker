@@ -18,11 +18,10 @@ const STAGES = [
 
 const WIN_MESSAGES = [
   'Shipped! Milestone moved to Done.',
-  'Clean execution — garden momentum updated.',
-  'Task completed and locked in Done.',
+  'Clean execution — sprint momentum updated.',
+  'Design task completed and locked in Done.',
 ];
 
-// Garden Confetti Burst Coordinates Around the Ladybug on "Done"
 const CONFETTI_PETALS = [
   { tx: '-68px', ty: '-54px', rot: '140deg', color: '#4A7C59', shape: 'rounded-full' },
   { tx: '72px', ty: '-50px', rot: '-120deg', color: '#F26A63', shape: 'rounded-sm' },
@@ -42,14 +41,14 @@ const CONFETTI_PETALS = [
 
 const DEFAULT_CONTEXT_TEMPLATE = `## Context
 **Background**
-What are we building or fixing in this task?
+What user problem or UI interaction are we designing or fixing?
 
 **Constraints**
-- Keep styling consistent with DESIGN.md
-- Persist changes in localStorage
+- Maintain WCAG AA contrast (>= 4.5:1) and 8px spacing grid
+- Keep component states responsive across desktop and tablet
 
 **Tried so far**
-- Initial setup complete
+- Initial wireframe and component hierarchy defined
 
 **Pick up**
 Next step for the AI teammate picking this up...`;
@@ -61,60 +60,61 @@ function getOffsetDateIso(daysFromToday) {
 }
 
 const INITIAL_ANCHORS = [
-  { id: 'presentation', label: 'Presentation', url: 'https://www.figma.com' },
-  { id: 'demo', label: 'Live Demo', url: 'https://vibecoding-project-tracker-five-cyan.vercel.app' },
-  { id: 'report', label: 'UX Case Study', url: '' },
-  { id: 'documentation', label: 'GitHub Repo', url: 'https://github.com/rutu6404-ctrl/vibecoding-project-tracker' },
+  { id: 'figma', label: 'Figma Prototype', url: 'https://www.figma.com' },
+  { id: 'staging', label: 'Live Staging', url: 'https://vibecoding-project-tracker-five-cyan.vercel.app' },
+  { id: 'research', label: 'Usability Audit', url: '' },
+  { id: 'tokens', label: 'Design System', url: 'https://github.com' },
 ];
 
-const INITIAL_AI_METRICS = [
+// Historical sprint baseline (combined dynamically with live board tasks)
+const BASELINE_AI_PROFILES = [
   {
     tool: 'Claude',
-    specialty: 'UI Architecture & React Components',
-    tasksCompleted: 6,
-    totalPrompts: 8,
-    workedPrompt: 'Structured Markdown (Background + Constraints) → 1-shot clean React UI',
-    failedPrompt: 'Vague "make it look modern" requests without layout constraints',
+    specialty: 'Interactive React Prototypes & Component Logic',
+    baseTasks: 4,
+    basePrompts: 5,
+    workedPrompt: 'Structured Markdown (User Goal + WCAG Constraints) → 1-shot clean UI component',
+    failedPrompt: 'Vague "make the dashboard feel modern" prompts without hierarchy rules',
   },
   {
     tool: 'Cursor',
-    specialty: 'State Persistence, CSS & Debugging',
-    tasksCompleted: 5,
-    totalPrompts: 8,
-    workedPrompt: 'Exact CSS keyframes + state schema → zero-bug localStorage sync',
-    failedPrompt: 'Multi-file edits without naming target files',
+    specialty: 'CSS Micro-Interactions, State & Bug Fixes',
+    baseTasks: 3,
+    basePrompts: 5,
+    workedPrompt: 'Exact breakpoint specs + state schema → zero-regression responsive layout',
+    failedPrompt: 'Cross-file CSS refactors without naming target component files',
   },
   {
     tool: 'Gemini',
-    specialty: 'UX Heuristics, Tokens & Design Systems',
-    tasksCompleted: 4,
-    totalPrompts: 7,
-    workedPrompt: 'UX heuristic rules (Fiori clarity, WCAG contrast) → crisp design tokens',
-    failedPrompt: 'Open-ended icon requests without stroke-width specs',
+    specialty: 'Design Tokens, Heuristics & Accessibility Audits',
+    baseTasks: 3,
+    basePrompts: 4,
+    workedPrompt: 'Heuristic evaluation criteria (Fiori clarity, contrast ratios) → crisp token scale',
+    failedPrompt: 'Open-ended icon exploration without stroke-width consistency rules',
   },
   {
     tool: 'GitHub Copilot',
-    specialty: 'Inline Boilerplate & Refactoring',
-    tasksCompleted: 3,
-    totalPrompts: 6,
-    workedPrompt: 'Clear function signatures + edge-case comments → fast autocomplete',
-    failedPrompt: 'Broad cross-component state rewrites without file context',
+    specialty: 'Design Token Mapping & Keyboard Accessibility',
+    baseTasks: 2,
+    basePrompts: 4,
+    workedPrompt: 'Explicit ARIA role & focus-ring comments → fast keyboard navigation hooks',
+    failedPrompt: 'Large state-machine rewrites without existing prop definitions',
   },
   {
     tool: 'ChatGPT',
-    specialty: 'Copywriting, Case Studies & Brainstorming',
-    tasksCompleted: 3,
-    totalPrompts: 7,
-    workedPrompt: 'Adding "Tried so far" bullets → stopped repetitive debug loops',
-    failedPrompt: 'Long unstructured paragraphs hiding key requirements',
+    specialty: 'UX Copywriting, Synthesis & User Flows',
+    baseTasks: 2,
+    basePrompts: 4,
+    workedPrompt: 'Providing raw user-interview quotes + synthesis format → clear UX takeaways',
+    failedPrompt: 'Long unstructured paragraphs hiding microcopy character limits',
   },
   {
     tool: 'DeepSite',
-    specialty: 'Rapid Visual Prototyping & Layouts',
-    tasksCompleted: 2,
-    totalPrompts: 5,
-    workedPrompt: 'Bento grid spacing + glassmorphism tokens → clean initial scaffold',
-    failedPrompt: 'Complex multi-view state transitions without explicit state map',
+    specialty: 'Bento Grid Layouts & Visual Exploration',
+    baseTasks: 1,
+    basePrompts: 3,
+    workedPrompt: 'Bento card proportions + glass surface tokens → clean initial layout draft',
+    failedPrompt: 'Complex conditional drawer states without explicit state transitions',
   },
 ];
 
@@ -122,98 +122,98 @@ function buildInitialTasks() {
   return [
     {
       id: 'task-1',
-      title: 'Establish calm botanical garden & charcoal tokens',
-      description: 'Pair soft morning meadow glass surfaces with crisp obsidian black CTAs.',
+      title: 'Define WCAG AA contrast & semantic elevation tokens',
+      description: 'Establish calm surface contrast ratios, 8px spacing scale, and typography hierarchy.',
       type: 'feature',
       status: 'done',
       assignee: 'Gemini',
       dueDate: getOffsetDateIso(-1),
       createdDate: getOffsetDateIso(-4),
       promptsUsed: 1,
-      context: `## Context\n**Background**\nSet up calm garden meadow surfaces and obsidian black primary buttons.\n\n**Constraints**\n- Keep palette serene and cohesive with the ladybug mascot\n\n**Tried so far**\n- Verified card contrast and badge legibility\n\n**Pick up**\nDesign tokens locked and verified.`,
+      context: `## Context\n**Background**\nNeeded a calm, low-fatigue token palette for data-heavy enterprise screens.\n\n**Constraints**\n- Maintain >= 4.5:1 text contrast across light and dark themes\n\n**Tried so far**\n- Audited neutral surface steps and primary button contrast\n\n**Pick up**\nTokens documented and verified across all card states.`,
       contextUpdatedAt: new Date(Date.now() - 86400000).toISOString(),
       handoffHistory: ['Gemini'],
-      decisions: ['Used soft meadow sage surfaces with obsidian black CTAs for calm hierarchy.'],
+      decisions: ['Adopted high-contrast charcoal primary CTAs to anchor calm botanical surfaces.'],
     },
     {
       id: 'task-2',
-      title: 'Implement Deliverable Anchor Board with live status dots',
-      description: 'Pin Presentation, Demo, Case Study, and Repo URLs with instant readiness dots.',
+      title: 'Audit onboarding funnel drop-offs & empty-state friction',
+      description: 'Analyze session recordings and heatmaps to streamline first-time workspace setup.',
       type: 'feature',
       status: 'done',
-      assignee: 'Claude',
+      assignee: 'ChatGPT',
       dueDate: getOffsetDateIso(0),
       createdDate: getOffsetDateIso(-3),
       promptsUsed: 1,
-      context: `## Context\n**Background**\nSubmission links often get buried in chat threads.\n\n**Constraints**\n- Persist URLs in localStorage and indicate readiness visually\n\n**Tried so far**\n- Added garden-green status dots and external launch buttons\n\n**Pick up**\nCompleted and verified.`,
+      context: `## Context\n**Background**\n38% of new users stalled on the blank workspace screen before creating their first item.\n\n**Constraints**\n- Keep onboarding progressive without blocking modal tours\n\n**Tried so far**\n- Reviewed Clarity session recordings and mapped 3 friction points\n\n**Pick up**\nEmpty-state microcopy and starter templates shipped.`,
       contextUpdatedAt: new Date(Date.now() - 43200000).toISOString(),
-      handoffHistory: ['Claude'],
-      decisions: ['Placed Anchor Board above the Kanban lanes for constant submission visibility.'],
+      handoffHistory: ['ChatGPT'],
+      decisions: ['Replaced blocking multi-step onboarding tour with contextual empty-state cues.'],
     },
     {
       id: 'task-3',
-      title: 'Build structured Markdown context & Copy handoff flow',
-      description: 'Format task background, constraints, and decision log for one-click AI pasting.',
-      type: 'feature',
-      status: 'in-progress',
-      assignee: 'Cursor',
-      dueDate: getOffsetDateIso(0),
-      createdDate: getOffsetDateIso(-2),
-      promptsUsed: 2,
-      context: `## Context\n**Background**\nSwitching between Cursor, Claude, and Gemini causes prompt context loss.\n\n**Constraints**\n- Format output as clean Markdown with zero manual editing required\n\n**Tried so far**\n- Built Context Readiness meter (3-segment bar) and one-click clipboard copy\n\n**Pick up**\nVerify Decision Log entries append cleanly to copied Markdown.`,
-      contextUpdatedAt: new Date(Date.now() - 7200000).toISOString(),
-      handoffHistory: ['Claude', 'Cursor'],
-      decisions: ['Added 3-bar Context Readiness indicator to prevent incomplete AI handoffs.'],
-    },
-    {
-      id: 'task-4',
-      title: 'Add 7-Day Sprint Timeline dual-lens view',
-      description: 'Allow switching between execution stages (Board) and chronological due dates.',
+      title: 'Prototype interactive sustainability filter & comparison drawer',
+      description: 'Build multi-facet filtering with live metric updates and zero layout shift.',
       type: 'feature',
       status: 'in-progress',
       assignee: 'Claude',
+      dueDate: getOffsetDateIso(0),
+      createdDate: getOffsetDateIso(-2),
+      promptsUsed: 2,
+      context: `## Context\n**Background**\nAnalysts need to compare supplier emissions across regions without losing table context.\n\n**Constraints**\n- Drawer must push or dock cleanly without covering primary KPIs\n\n**Tried so far**\n- Built filter state logic and pill-based active filter summary\n\n**Pick up**\nConnect range sliders and test empty-result reset flow.`,
+      contextUpdatedAt: new Date(Date.now() - 7200000).toISOString(),
+      handoffHistory: ['Gemini', 'Claude'],
+      decisions: ['Added a 1-click Clear Filters pill when multiple facets are combined.'],
+    },
+    {
+      id: 'task-4',
+      title: 'Build responsive Bento KPI grid with dual-lens view switcher',
+      description: 'Allow toggling between workflow stage columns and a 7-day milestone timeline.',
+      type: 'feature',
+      status: 'in-progress',
+      assignee: 'Cursor',
       dueDate: getOffsetDateIso(1),
       createdDate: getOffsetDateIso(-2),
       promptsUsed: 1,
-      context: `## Context\n**Background**\nProduct teams need both status columns and deadline visibility.\n\n**Constraints**\n- Reuse single task state without duplicating data\n\n**Tried so far**\n- Built 7-day horizontal grid mapped by ISO due date\n\n**Pick up**\nTest clicking timeline cards to open the edit drawer.`,
+      context: `## Context\n**Background**\nProduct leads switch constantly between execution status and weekly delivery dates.\n\n**Constraints**\n- Share a single normalized data model between both views\n\n**Tried so far**\n- Implemented segmented view toggle and 7-day horizontal grid\n\n**Pick up**\nVerify card click-through opens the detail drawer smoothly.`,
       contextUpdatedAt: new Date(Date.now() - 3600000).toISOString(),
-      handoffHistory: ['Claude'],
-      decisions: ['Kept timeline scoped to 7 days rather than a cluttered 30-day grid.'],
+      handoffHistory: ['Claude', 'Cursor'],
+      decisions: ['Scoped timeline lens to 7 days rather than a dense 30-day calendar grid.'],
     },
     {
       id: 'task-5',
-      title: 'Refine Gemini-style push sidebar reflow',
-      description: 'Ensure expanding/collapsing the sidebar smoothly adjusts main content without overlap.',
-      type: 'bug',
-      status: 'review',
-      assignee: 'Gemini',
-      dueDate: getOffsetDateIso(1),
-      createdDate: getOffsetDateIso(-1),
-      promptsUsed: 2,
-      context: `## Context\n**Background**\nOverlay sidebars cover board cards when expanded.\n\n**Constraints**\n- Use flex container so main workspace smoothly adjusts width\n\n**Tried so far**\n- Replaced fixed positioning with flex-shrink-0 transition\n\n**Pick up**\nVerify smooth transition on desktop viewports.`,
-      contextUpdatedAt: new Date(Date.now() - 1800000).toISOString(),
-      handoffHistory: ['Claude', 'Gemini'],
-      decisions: ['Adopted Gemini-style push sidebar layout to prevent content overlap.'],
-    },
-    {
-      id: 'task-6',
-      title: 'Prevent accidental task deletion with Undo recovery',
-      description: 'Replace blocking browser confirm() alerts with a 4-second Undo toast.',
+      title: 'Fix keyboard focus trap & Esc dismissal in detail modal',
+      description: 'Ensure full keyboard operability and visible focus rings for WCAG 2.1 compliance.',
       type: 'bug',
       status: 'review',
       assignee: 'GitHub Copilot',
+      dueDate: getOffsetDateIso(1),
+      createdDate: getOffsetDateIso(-1),
+      promptsUsed: 2,
+      context: `## Context\n**Background**\nKeyboard users could tab behind the open task modal, and Esc fired global shortcuts.\n\n**Constraints**\n- Guard global shortcuts (N, /, F) whenever an input or textarea is focused\n\n**Tried so far**\n- Added tag-name guard and Escape handler on modal overlay\n\n**Pick up**\nRun final Tab-order check in Safari and Chrome.`,
+      contextUpdatedAt: new Date(Date.now() - 1800000).toISOString(),
+      handoffHistory: ['Cursor', 'GitHub Copilot'],
+      decisions: ['Disabled single-key shortcuts inside form fields to prevent accidental triggers.'],
+    },
+    {
+      id: 'task-6',
+      title: 'Resolve mobile & tablet breakpoint overflow on timeline view',
+      description: 'Prevent horizontal page bleed on 768px split-screen viewports.',
+      type: 'bug',
+      status: 'review',
+      assignee: 'Cursor',
       dueDate: getOffsetDateIso(2),
       createdDate: getOffsetDateIso(-1),
       promptsUsed: 2,
-      context: `## Context\n**Background**\nNative confirm dialogs interrupt flow and feel dated.\n\n**Constraints**\n- Restore full task object including handoff history if Undo is clicked\n\n**Tried so far**\n- Implemented state snapshot recovery in toast notification\n\n**Pick up**\nConfirm toast auto-dismisses cleanly after 4.2 seconds.`,
+      context: `## Context\n**Background**\n7-column timeline stretched past the viewport edge on iPad portrait mode.\n\n**Constraints**\n- Keep horizontal scrolling contained inside the timeline card\n\n**Tried so far**\n- Added min-w-0 flex parent and overflow-x-auto container\n\n**Pick up**\nVerify touch scrolling smoothness on tablet viewport.`,
       contextUpdatedAt: new Date(Date.now() - 900000).toISOString(),
-      handoffHistory: ['DeepSite', 'GitHub Copilot'],
+      handoffHistory: ['DeepSite', 'Cursor'],
       decisions: [],
     },
     {
       id: 'task-7',
-      title: 'Prepare SAP Business Suite UX portfolio walkthrough',
-      description: 'Structure 3-part UX rationale: user pain, trade-offs, and AI Leaderboard metrics.',
+      title: 'Synthesize 6 usability test sessions into UX priority matrix',
+      description: 'Cluster participant pain points by severity and effort for next sprint planning.',
       type: 'feature',
       status: 'todo',
       assignee: 'ChatGPT',
@@ -227,25 +227,24 @@ function buildInitialTasks() {
     },
     {
       id: 'task-8',
-      title: 'Audit keyboard shortcuts & reduced-motion accessibility',
-      description: 'Verify N, /, F, and Esc shortcuts plus prefers-reduced-motion compliance.',
+      title: 'Specify subtle hover & completion micro-interaction states',
+      description: 'Document easing curves, reduced-motion fallbacks, and tactile feedback rules.',
       type: 'feature',
       status: 'todo',
-      assignee: 'Cursor',
+      assignee: 'Gemini',
       dueDate: getOffsetDateIso(4),
       createdDate: getOffsetDateIso(0),
       promptsUsed: 1,
-      context: `## Context\n**Background**\nEnterprise tools require full keyboard operability and motion sensitivity.\n\n**Constraints**\n- Disable shortcuts when typing inside inputs or textareas\n\n**Tried so far**\n- Added tag-name guard on global keydown listener\n\n**Pick up**\nTest all shortcuts across Chrome and Safari.`,
+      context: `## Context\n**Background**\nMicro-interactions should reward task completion without distracting from active work.\n\n**Constraints**\n- Respect prefers-reduced-motion media query across all animations\n\n**Tried so far**\n- Defined 200ms cubic-bezier card lift and celebratory completion state\n\n**Pick up**\nFinalize motion spec tokens for handoff.`,
       contextUpdatedAt: new Date().toISOString(),
-      handoffHistory: ['Cursor'],
+      handoffHistory: ['Gemini'],
       decisions: [],
     },
   ];
 }
 
-const TASKS_STORAGE_KEY = 'vibeflow_tasks_v9';
-const ANCHORS_STORAGE_KEY = 'vibeflow_anchors_v9';
-const AI_METRICS_STORAGE_KEY = 'vibeflow_ai_metrics_v4';
+const TASKS_STORAGE_KEY = 'vibeflow_ux_tasks_v1';
+const ANCHORS_STORAGE_KEY = 'vibeflow_ux_anchors_v1';
 
 function getInitials(name) {
   return name
@@ -269,47 +268,47 @@ function formatRelativeTime(isoString) {
 function getContextScore(contextText = '') {
   const text = contextText.toLowerCase();
   let score = 0;
-  if (text.includes('**background**') && !text.includes('what are we building or fixing')) score += 1;
-  if (text.includes('**constraints**') && text.length > 140) score += 1;
+  if (text.includes('**background**') && !text.includes('what user problem or ui interaction')) score += 1;
+  if (text.includes('**constraints**') && text.length > 150) score += 1;
   if (text.includes('**pick up**') && !text.includes('next step for the ai teammate')) score += 1;
   return score;
 }
 
 function getCoachTip(contextText = '', tool = 'your AI teammate') {
   const text = contextText.toLowerCase();
-  const hasBg = text.includes('**background**') && !text.includes('what are we building or fixing');
-  const hasConstraints = text.includes('**constraints**') && text.length > 140;
-  const hasTried = text.includes('**tried so far**') && !text.includes('initial setup complete');
+  const hasBg = text.includes('**background**') && !text.includes('what user problem or ui interaction');
+  const hasConstraints = text.includes('**constraints**') && text.length > 150;
+  const hasTried = text.includes('**tried so far**') && !text.includes('initial wireframe and component');
   const hasPickUp = text.includes('**pick up**') && !text.includes('next step for the ai teammate');
 
-  if (!hasBg) return `Add 1 sentence under Background so ${tool} knows the goal.`;
-  if (!hasConstraints) return `Good start — add 1 constraint so ${tool} avoids guesswork.`;
-  if (!hasTried) return `Note what you already tried so ${tool} doesn't repeat steps.`;
-  if (!hasPickUp) return `Finish with a clear 'Pick up' action for ${tool}.`;
-  return `Prompt readiness 3/3 — ready to copy to ${tool}.`;
+  if (!hasBg) return `Describe the user problem under Background so ${tool} has clear intent.`;
+  if (!hasConstraints) return `Good start — add 1 UX or layout constraint so ${tool} doesn't guess.`;
+  if (!hasTried) return `Note what you already tried so ${tool} avoids repeating earlier iterations.`;
+  if (!hasPickUp) return `Finish with a concrete 'Pick up' action for ${tool}.`;
+  return `Prompt readiness 3/3 — structured and ready to copy to ${tool}.`;
 }
 
-function recommendAiTeammate(title = '', description = '', aiMetrics = []) {
+function recommendAiTeammate(title = '', description = '', rankedStats = []) {
   const text = `${title} ${description}`.toLowerCase();
   let preferred = 'Claude';
-  let reason = 'highest overall 1-shot ship rate on your board';
+  let reason = 'highest overall 1-shot ship rate on your team';
 
-  if (text.includes('bug') || text.includes('fix') || text.includes('storage') || text.includes('css') || text.includes('debug') || text.includes('audit')) {
+  if (text.includes('bug') || text.includes('fix') || text.includes('css') || text.includes('breakpoint') || text.includes('overflow') || text.includes('state')) {
     preferred = 'Cursor';
-    reason = 'strongest track record on state logic, debugging, and CSS';
-  } else if (text.includes('ux') || text.includes('token') || text.includes('design') || text.includes('color') || text.includes('accessibility') || text.includes('layout')) {
+    reason = 'strongest track record on responsive CSS, state, and bug fixes';
+  } else if (text.includes('ux') || text.includes('token') || text.includes('design') || text.includes('contrast') || text.includes('accessibility') || text.includes('audit') || text.includes('micro-interaction')) {
     preferred = 'Gemini';
-    reason = 'top performer for UX heuristics, tokens, and design systems';
-  } else if (text.includes('portfolio') || text.includes('walkthrough') || text.includes('write') || text.includes('case study') || text.includes('copy')) {
+    reason = 'top performer for design systems, heuristics, and accessibility';
+  } else if (text.includes('usability') || text.includes('research') || text.includes('copy') || text.includes('synthesize') || text.includes('flow') || text.includes('onboarding')) {
     preferred = 'ChatGPT';
-    reason = 'best fit for structuring narrative walkthroughs and UX copy';
-  } else if (text.includes('component') || text.includes('react') || text.includes('ui') || text.includes('modal') || text.includes('view')) {
+    reason = 'best fit for user research synthesis and UX microcopy';
+  } else if (text.includes('component') || text.includes('prototype') || text.includes('ui') || text.includes('modal') || text.includes('drawer')) {
     preferred = 'Claude';
-    reason = 'highest 1-shot accuracy for clean React UI components';
+    reason = 'highest 1-shot accuracy for interactive UI components';
   }
 
-  const stat = aiMetrics.find((m) => m.tool === preferred);
-  const rate = stat ? Math.round((stat.tasksCompleted / Math.max(1, stat.totalPrompts)) * 100) : 75;
+  const stat = rankedStats.find((m) => m.tool === preferred);
+  const rate = stat ? stat.rate : 80;
   return { tool: preferred, reason, rate };
 }
 
@@ -493,6 +492,12 @@ function Icon({ name, className = 'w-4 h-4' }) {
           <path d="M20 20l-3.5-3.5" />
         </svg>
       );
+    case 'edit':
+      return (
+        <svg {...props}>
+          <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+      );
     case 'message':
       return (
         <svg {...props}>
@@ -586,7 +591,7 @@ function CuteLadybugMascot({ className = 'w-11 h-11', flying = false }) {
         strokeWidth="2.8"
       />
 
-      {/* Big Expressive Eyes (White Sclera + Large Black Pupil + Bright Catchlights) */}
+      {/* Big Expressive Eyes */}
       <circle cx="57" cy="33.5" r="4.3" fill="#FFFFFF" stroke="#111215" strokeWidth="1.2" />
       <circle cx="57.7" cy="33.5" r="3.1" fill="#111215" />
       <circle cx="58.7" cy="32.2" r="1.45" fill="#FFFFFF" />
@@ -649,14 +654,8 @@ export default function App() {
     }
   });
 
-  const [aiMetrics, setAiMetrics] = useState(() => {
-    try {
-      const saved = localStorage.getItem(AI_METRICS_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : INITIAL_AI_METRICS;
-    } catch {
-      return INITIAL_AI_METRICS;
-    }
-  });
+  // Optional custom pattern overrides logged via Paste AI Reply
+  const [customPatterns, setCustomPatterns] = useState({});
 
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [viewMode, setViewMode] = useState('board'); // 'board' | 'timeline' | 'scoreboard'
@@ -664,6 +663,7 @@ export default function App() {
   const [focusMode, setFocusMode] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState(null);
+  const [editingAnchorId, setEditingAnchorId] = useState(null);
   const [toast, setToast] = useState(null);
   const [draggedTaskId, setDraggedTaskId] = useState(null);
   const [dragOverStage, setDragOverStage] = useState(null);
@@ -677,9 +677,7 @@ export default function App() {
   const [aiReplyPaste, setAiReplyPaste] = useState('');
   const [aiReplyOutcome, setAiReplyOutcome] = useState('worked');
 
-  // Ladybug Flight State: { key: number, mode: 'glide' | 'celebrate' }
   const [bugFlight, setBugFlight] = useState(null);
-
   const [soundMode, setSoundMode] = useState('flutter');
   const audioCtxRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -712,12 +710,6 @@ export default function App() {
     } catch {}
   }, [anchors]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(AI_METRICS_STORAGE_KEY, JSON.stringify(aiMetrics));
-    } catch {}
-  }, [aiMetrics]);
-
   const ensureAudioContext = () => {
     if (!audioCtxRef.current) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -729,7 +721,6 @@ export default function App() {
     return audioCtxRef.current;
   };
 
-  // Soft Organic Wing-Flutter Sound
   const playWingFlutterSound = (durationSec = 1.1) => {
     if (soundMode === 'off') return;
     const ctx = ensureAudioContext();
@@ -766,7 +757,6 @@ export default function App() {
     noise.start(now);
   };
 
-  // Smooth Stable Glide ('glide') or Celebratory Confetti Hover ('celebrate')
   const triggerLadybugFlight = (mode = 'glide', duration = 1.25) => {
     const flightKey = Date.now();
     setBugFlight({ key: flightKey, mode });
@@ -781,8 +771,9 @@ export default function App() {
       const tag = e.target.tagName.toLowerCase();
       const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
 
-      if (e.key === 'Escape' && isModalOpen) {
-        closeModal();
+      if (e.key === 'Escape') {
+        if (isModalOpen) closeModal();
+        if (editingAnchorId) setEditingAnchorId(null);
         return;
       }
       if (isTyping) return;
@@ -800,7 +791,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isModalOpen]);
+  }, [isModalOpen, editingAnchorId]);
 
   const showToast = (message, undoTask = null) => {
     setToast({ message, undoTask });
@@ -818,13 +809,19 @@ export default function App() {
   const handleResetDemoData = () => {
     setTasks(buildInitialTasks());
     setAnchors(INITIAL_ANCHORS);
-    setAiMetrics(INITIAL_AI_METRICS);
+    setCustomPatterns({});
     setFilterAssignee('ALL');
     setFilterType('ALL');
     setSearchQuery('');
     setFocusMode(false);
     triggerLadybugFlight('glide', 1.1);
-    showToast('Garden workspace restored.');
+    showToast('Design sprint workspace restored.');
+  };
+
+  const handleClearAllFilters = () => {
+    setFilterAssignee('ALL');
+    setFilterType('ALL');
+    setSearchQuery('');
   };
 
   const handleAnchorChange = (id, newUrl) => {
@@ -864,13 +861,6 @@ export default function App() {
         setTasks((prev) =>
           prev.map((t) =>
             t.id === taskObj.id ? { ...t, promptsUsed: (t.promptsUsed || 1) + 1 } : t
-          )
-        );
-      }
-      if (taskObj.assignee) {
-        setAiMetrics((prev) =>
-          prev.map((m) =>
-            m.tool === taskObj.assignee ? { ...m, totalPrompts: m.totalPrompts + 1 } : m
           )
         );
       }
@@ -948,6 +938,7 @@ export default function App() {
 
     setFormData((prev) => ({
       ...prev,
+      promptsUsed: (prev.promptsUsed || 1) + 1,
       decisions: [...(prev.decisions || []), summaryLine],
       context: prev.context.includes('**Tried so far**')
         ? prev.context.replace('**Tried so far**', `**Tried so far**\n- ${summaryLine}`)
@@ -955,18 +946,13 @@ export default function App() {
       contextUpdatedAt: new Date().toISOString(),
     }));
 
-    setAiMetrics((prev) =>
-      prev.map((m) => {
-        if (m.tool !== formData.assignee) return m;
-        return {
-          ...m,
-          totalPrompts: m.totalPrompts + 1,
-          tasksCompleted: aiReplyOutcome === 'worked' ? m.tasksCompleted + 1 : m.tasksCompleted,
-          workedPrompt: aiReplyOutcome === 'worked' ? firstSentence : m.workedPrompt,
-          failedPrompt: aiReplyOutcome === 'retry' ? firstSentence : m.failedPrompt,
-        };
-      })
-    );
+    setCustomPatterns((prev) => ({
+      ...prev,
+      [formData.assignee]: {
+        ...(prev[formData.assignee] || {}),
+        ...(aiReplyOutcome === 'worked' ? { workedPrompt: firstSentence } : { failedPrompt: firstSentence }),
+      },
+    }));
 
     setAiReplyPaste('');
     playWingFlutterSound(0.55);
@@ -1010,11 +996,6 @@ export default function App() {
       );
 
       if (justShipped) {
-        setAiMetrics((prev) =>
-          prev.map((m) =>
-            m.tool === formData.assignee ? { ...m, tasksCompleted: m.tasksCompleted + 1 } : m
-          )
-        );
         setCelebrateTaskId(editingTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
         triggerLadybugFlight('celebrate', 1.45);
@@ -1081,21 +1062,11 @@ export default function App() {
   const handleDrop = (e, targetStageId) => {
     e.preventDefault();
     if (draggedTaskId) {
-      const movedTask = tasks.find((t) => t.id === draggedTaskId);
-      const alreadyDone = movedTask?.status === 'done';
-
       setTasks((prev) =>
         prev.map((t) => (t.id === draggedTaskId ? { ...t, status: targetStageId } : t))
       );
 
       if (targetStageId === 'done') {
-        if (!alreadyDone && movedTask?.assignee) {
-          setAiMetrics((prev) =>
-            prev.map((m) =>
-              m.tool === movedTask.assignee ? { ...m, tasksCompleted: m.tasksCompleted + 1 } : m
-            )
-          );
-        }
         setCelebrateTaskId(draggedTaskId);
         setTimeout(() => setCelebrateTaskId(null), 850);
         const msg = WIN_MESSAGES[Math.floor(Math.random() * WIN_MESSAGES.length)];
@@ -1122,6 +1093,9 @@ export default function App() {
     return matchesDriver && matchesType && matchesSearch;
   });
 
+  const hasActiveFilters =
+    filterAssignee !== 'ALL' || filterType !== 'ALL' || searchQuery.trim().length > 0;
+
   const completedCount = tasks.filter((t) => t.status === 'done').length;
   const reviewCount = tasks.filter((t) => t.status === 'review').length;
   const inProgressCount = tasks.filter((t) => t.status === 'in-progress').length;
@@ -1134,20 +1108,35 @@ export default function App() {
   }, 0);
   const momentumPct = tasks.length ? Math.round((weightedPoints / tasks.length) * 100) : 0;
 
-  const rankedAiTools = [...aiMetrics].sort(
-    (a, b) => b.tasksCompleted / b.totalPrompts - a.tasksCompleted / a.totalPrompts
-  );
+  // Refinement 4: Live-Computed AI Leaderboard (Baseline + Live Board Tasks)
+  const rankedAiTools = BASELINE_AI_PROFILES.map((profile) => {
+    const liveTasks = tasks.filter((t) => t.assignee === profile.tool);
+    const liveDone = liveTasks.filter((t) => t.status === 'done').length;
+    const livePrompts = liveTasks.reduce((sum, t) => sum + (t.promptsUsed || 1), 0);
+
+    const tasksCompleted = profile.baseTasks + liveDone;
+    const totalPrompts = profile.basePrompts + livePrompts;
+    const rate = Math.round((tasksCompleted / Math.max(1, totalPrompts)) * 100);
+
+    return {
+      ...profile,
+      tasksCompleted,
+      totalPrompts,
+      rate,
+      workedPrompt: customPatterns[profile.tool]?.workedPrompt || profile.workedPrompt,
+      failedPrompt: customPatterns[profile.tool]?.failedPrompt || profile.failedPrompt,
+    };
+  }).sort((a, b) => b.rate - a.rate || b.tasksCompleted - a.tasksCompleted);
 
   const topAi = rankedAiTools[0];
-  const topAiRate = topAi ? Math.round((topAi.tasksCompleted / Math.max(1, topAi.totalPrompts)) * 100) : 0;
   const standupLine =
     reviewCount > 0
-      ? `${reviewCount} task${reviewCount > 1 ? 's' : ''} in Review awaiting your sign-off · ${topAi?.tool} leads your AI team with a ${topAiRate}% 1-shot rate.`
+      ? `${reviewCount} design task${reviewCount > 1 ? 's' : ''} in Review ready for sign-off · ${topAi?.tool} leads with a ${topAi?.rate}% 1-shot rate.`
       : inProgressCount > 0
-      ? `${inProgressCount} active task${inProgressCount > 1 ? 's' : ''} running with your AI teammates · ${topAi?.tool} is #1 on your Leaderboard.`
+      ? `${inProgressCount} active task${inProgressCount > 1 ? 's' : ''} in progress with your AI teammates · ${topAi?.tool} ranks #1.`
       : `All caught up! ${completedCount} tasks shipped with ${topAi?.tool} leading efficiency.`;
 
-  const matchmaker = recommendAiTeammate(formData.title, formData.description, aiMetrics);
+  const matchmaker = recommendAiTeammate(formData.title, formData.description, rankedAiTools);
 
   const next7Days = getNext7Days();
   const glassClass = isNight ? 'glass-surface-night' : 'glass-surface-day';
@@ -1188,7 +1177,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="animate-toast fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#161917] text-white text-xs font-medium shadow-xl border border-white/15">
+        <div role="status" aria-live="polite" className="animate-toast fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#161917] text-white text-xs font-medium shadow-xl border border-white/15">
           <span>{toast.message}</span>
           {toast.undoTask && (
             <button
@@ -1243,7 +1232,7 @@ export default function App() {
             </button>
           </div>
 
-          {/* Primary Black CTA */}
+          {/* Refinement 2: Single Primary Black CTA */}
           <div>
             <button
               type="button"
@@ -1269,7 +1258,7 @@ export default function App() {
               {[
                 { id: 'board', label: 'Kanban Board', icon: 'board', meta: tasks.length },
                 { id: 'timeline', label: '7-Day Timeline', icon: 'calendar', meta: 'Week' },
-                { id: 'scoreboard', label: 'AI Leaderboard', icon: 'trophy', meta: `#1 ${rankedAiTools[0]?.tool}` },
+                { id: 'scoreboard', label: 'AI Leaderboard', icon: 'trophy', meta: `#1 ${topAi?.tool}` },
               ].map((nav) => {
                 const active = viewMode === nav.id;
                 return (
@@ -1422,59 +1411,48 @@ export default function App() {
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex-1 min-w-0 p-4 sm:p-6 md:p-8">
+      <div className="flex-1 min-w-0 p-4 sm:p-6">
         <div className="max-w-[1380px] mx-auto">
-          {/* Header with Morning Garden Standup Companion */}
-          <header className={`${glassClass} rounded-[26px] p-5 sm:p-6 mb-6`}>
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          {/* Compact Header (Single Primary CTA remains in Sidebar) */}
+          <header className={`${glassClass} rounded-[24px] p-4 sm:p-5 mb-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
               <div>
-                <h1 className={`text-2xl sm:text-3xl font-bold font-heading tracking-tight ${primaryText}`}>
-                  Ready to build, Rutuja?
+                <h1 className={`text-xl sm:text-2xl font-bold font-heading tracking-tight ${primaryText}`}>
+                  Ready to design?
                 </h1>
-                <div className="flex items-center gap-2 mt-1.5">
-                  <CuteLadybugMascot className="w-6 h-6 shrink-0" />
+                <div className="flex items-center gap-2 mt-1">
+                  <CuteLadybugMascot className="w-5 h-5 shrink-0" />
                   <p className={`text-xs sm:text-sm ${mutedText}`}>
                     {standupLine}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <div className="relative">
-                  <Icon name="search" className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${mutedText}`} />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    placeholder="Search tasks (/)"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className={`w-48 sm:w-60 rounded-full pl-9 pr-3.5 py-2 text-xs focus:outline-none ${
-                      isNight
-                        ? 'bg-white/10 border border-white/10 text-gray-100 placeholder:text-gray-400 focus:border-white/30'
-                        : 'bg-white border border-black/10 text-[#161917] placeholder:text-[#849488] focus:border-[#161917]'
-                    }`}
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => openCreateModal('todo')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#161917] text-white text-xs font-semibold shadow-sm hover:bg-[#2A2F2C] cursor-pointer"
-                >
-                  <Icon name="plus" className="w-3.5 h-3.5" />
-                  <span>New Task</span>
-                </button>
+              <div className="relative">
+                <Icon name="search" className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${mutedText}`} />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  placeholder="Search tasks (/)"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={`w-48 sm:w-64 rounded-full pl-9 pr-3.5 py-2 text-xs focus:outline-none ${
+                    isNight
+                      ? 'bg-white/10 border border-white/10 text-gray-100 placeholder:text-gray-400 focus:border-white/30'
+                      : 'bg-white border border-black/10 text-[#161917] placeholder:text-[#849488] focus:border-[#161917]'
+                  }`}
+                />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
+              <div className="flex items-center justify-between text-[11px] font-medium mb-1">
                 <span className={mutedText}>
                   Sprint Momentum ({completedCount} of {tasks.length} shipped)
                 </span>
                 <span className={`font-bold ${primaryText}`}>{momentumPct}%</span>
               </div>
-              <div className={`w-full h-2.5 rounded-full overflow-hidden ${isNight ? 'bg-white/10' : 'bg-black/8'}`}>
+              <div className={`w-full h-2 rounded-full overflow-hidden ${isNight ? 'bg-white/10' : 'bg-black/8'}`}>
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#8EB69B] via-[#4A7C59] to-[#161917] transition-all duration-500 ease-out"
                   style={{ width: `${momentumPct}%` }}
@@ -1483,74 +1461,108 @@ export default function App() {
             </div>
           </header>
 
-          {/* Deliverable Anchor Board */}
+          {/* Refinement 1: Compact Single-Row Deliverable Anchor Chip Strip (Pushes Kanban Board Higher) */}
           {viewMode !== 'scoreboard' && (
-            <section className={`${glassClass} rounded-[24px] p-4 sm:px-6 mb-6 transition-opacity duration-200 ${focusMode ? 'opacity-35' : ''}`}>
-              <div className="flex items-center justify-between mb-3">
-                <h2 className={`text-xs font-bold font-heading uppercase tracking-wider ${mutedText}`}>
-                  Deliverable Anchor Board
-                </h2>
-                <span className={`text-xs font-semibold ${primaryText}`}>
-                  {anchors.filter((a) => a.url && a.url.trim()).length} / 4 ready
-                </span>
-              </div>
+            <section className={`${glassClass} rounded-[20px] px-4 py-2.5 mb-4 transition-opacity duration-200 ${focusMode ? 'opacity-35' : ''}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`text-[11px] font-bold font-heading uppercase tracking-wider mr-1 ${mutedText}`}>
+                    Deliverables ({anchors.filter((a) => a.url && a.url.trim()).length}/4):
+                  </span>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {anchors.map((anchor) => {
-                  const isLinked = Boolean(anchor.url && anchor.url.trim());
-                  return (
-                    <div key={anchor.id} className={`${cardClass} rounded-2xl p-3 flex flex-col gap-1.5`}>
-                      <div className="flex items-center justify-between">
-                        <span className={`text-xs font-bold font-heading ${primaryText}`}>
-                          {anchor.label}
-                        </span>
+                  {anchors.map((anchor) => {
+                    const isLinked = Boolean(anchor.url && anchor.url.trim());
+                    const isEditing = editingAnchorId === anchor.id;
+
+                    if (isEditing) {
+                      return (
+                        <div key={anchor.id} className="inline-flex items-center gap-1.5">
+                          <input
+                            type="url"
+                            autoFocus
+                            placeholder={`Paste ${anchor.label} URL...`}
+                            value={anchor.url || ''}
+                            onChange={(e) => handleAnchorChange(anchor.id, e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') setEditingAnchorId(null);
+                            }}
+                            className={`w-48 rounded-full px-3 py-1 text-xs focus:outline-none ${
+                              isNight
+                                ? 'bg-white/15 text-white border border-white/25'
+                                : 'bg-white text-[#161917] border border-[#161917]'
+                            }`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setEditingAnchorId(null)}
+                            className="px-2.5 py-1 rounded-full bg-[#161917] text-white text-[11px] font-semibold cursor-pointer"
+                          >
+                            Done
+                          </button>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={anchor.id}
+                        className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full text-xs border transition-colors ${
+                          isNight
+                            ? 'bg-white/8 border-white/10 text-gray-200'
+                            : 'bg-white/90 border-black/8 text-[#161917]'
+                        }`}
+                      >
                         <span
-                          className={`w-2.5 h-2.5 rounded-full transition-all ${
-                            isLinked ? 'bg-[#4A7C59] ring-4 ring-[#4A7C59]/20' : 'border border-gray-400'
+                          className={`w-2 h-2 rounded-full ${
+                            isLinked ? 'bg-[#4A7C59]' : 'border border-gray-400'
                           }`}
                         />
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          type="url"
-                          placeholder="Paste URL..."
-                          value={anchor.url || ''}
-                          onChange={(e) => handleAnchorChange(anchor.id, e.target.value)}
-                          className={`w-full rounded-xl px-2.5 py-1 text-xs focus:outline-none ${
-                            isNight
-                              ? 'bg-white/5 border border-white/10 text-gray-100 focus:border-white/30'
-                              : 'bg-[#F4F7F2] border border-black/8 text-[#161917] focus:bg-white focus:border-[#161917]'
-                          }`}
-                        />
-                        {isLinked && (
+                        {isLinked ? (
                           <a
                             href={anchor.url}
                             target="_blank"
                             rel="noreferrer"
-                            className={`p-1.5 rounded-lg flex items-center justify-center ${
-                              isNight ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-[#F4F7F2] text-[#161917] hover:bg-[#161917] hover:text-white'
-                            }`}
+                            className="font-semibold hover:underline inline-flex items-center gap-1"
                           >
-                            <Icon name="arrowUpRight" className="w-3.5 h-3.5" />
+                            <span>{anchor.label}</span>
+                            <Icon name="arrowUpRight" className="w-3 h-3 opacity-70" />
                           </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setEditingAnchorId(anchor.id)}
+                            className={`font-medium cursor-pointer hover:underline ${mutedText}`}
+                          >
+                            + {anchor.label}
+                          </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => setEditingAnchorId(anchor.id)}
+                          title={`Edit ${anchor.label} link`}
+                          className={`p-1 rounded-full opacity-60 hover:opacity-100 cursor-pointer ${
+                            isNight ? 'hover:bg-white/15' : 'hover:bg-black/5'
+                          }`}
+                        >
+                          <Icon name="edit" className="w-3 h-3" />
+                        </button>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </section>
           )}
 
-          {/* Unified AI Teammates Filter Strip */}
+          {/* Unified AI Teammates Filter Strip + Refinement 3: Active Filter Reset Pill */}
           {viewMode !== 'scoreboard' && (
-            <section className="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
-              <div className="flex flex-wrap items-center gap-2">
+            <section className="flex flex-wrap items-center justify-between gap-2.5 mb-4 px-1">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className={`text-xs font-semibold mr-1 ${mutedText}`}>AI Teammates:</span>
                 <button
                   type="button"
                   onClick={() => setFilterAssignee('ALL')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                     filterAssignee === 'ALL'
                       ? 'bg-[#161917] text-white'
                       : isNight
@@ -1570,7 +1582,7 @@ export default function App() {
                       key={ai}
                       type="button"
                       onClick={() => setFilterAssignee(isSelected ? 'ALL' : ai)}
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs cursor-pointer transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-[#161917] text-white'
                           : isNight
@@ -1579,7 +1591,7 @@ export default function App() {
                       }`}
                     >
                       <span
-                        className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                        className={`w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center ${
                           isSelected ? 'bg-white/20 text-white' : 'bg-[#E5ECE1] text-[#161917]'
                         }`}
                       >
@@ -1591,6 +1603,26 @@ export default function App() {
                   );
                 })}
               </div>
+
+              {/* Refinement 3: Explicit Combined Filter Summary & 1-Click Reset */}
+              {hasActiveFilters && (
+                <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs border ${
+                  isNight ? 'bg-white/10 border-white/15 text-gray-200' : 'bg-white border-black/10 text-[#161917]'
+                }`}>
+                  <span className={mutedText}>
+                    Showing {filteredTasks.length} of {tasks.length}
+                    {filterType !== 'ALL' ? ` · ${filterType}` : ''}
+                    {filterAssignee !== 'ALL' ? ` · ${filterAssignee}` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearAllFilters}
+                    className="font-bold underline hover:opacity-80 cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                </div>
+              )}
             </section>
           )}
 
@@ -1638,10 +1670,19 @@ export default function App() {
 
                     <div className="flex flex-col gap-3 flex-1">
                       {columnTasks.length === 0 ? (
-                        <div className={`flex-1 flex items-center justify-center rounded-2xl border border-dashed p-4 text-center text-xs ${
+                        <div className={`flex-1 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-4 text-center text-xs ${
                           isNight ? 'border-white/15 text-gray-400' : 'border-black/15 bg-white/35 text-[#5A6B5E]'
                         }`}>
-                          No matching tasks in {stage.label}.
+                          <span>No matching tasks in {stage.label}.</span>
+                          {hasActiveFilters && (
+                            <button
+                              type="button"
+                              onClick={handleClearAllFilters}
+                              className="px-3 py-1 rounded-full bg-[#161917] text-white text-[11px] font-semibold cursor-pointer"
+                            >
+                              Reset Filters
+                            </button>
+                          )}
                         </div>
                       ) : (
                         columnTasks.map((task) => {
@@ -1828,7 +1869,7 @@ export default function App() {
             </main>
           )}
 
-          {/* VIEW 3: AUTOMATED TRADITIONAL AI LEADERBOARD TABLE */}
+          {/* VIEW 3: LIVE-COMPUTED TRADITIONAL AI LEADERBOARD TABLE */}
           {viewMode === 'scoreboard' && (
             <main>
               <section className={`${glassClass} rounded-[26px] overflow-hidden`}>
@@ -1840,7 +1881,7 @@ export default function App() {
                         AI Teammate Leaderboard
                       </h2>
                       <p className={`text-xs mt-0.5 ${mutedText}`}>
-                        Automatically updated whenever you copy prompt context or ship tasks to Done.
+                        Computed live from your board tasks, prompt copies, and shipped deliverables.
                       </p>
                     </div>
                   </div>
@@ -1861,7 +1902,6 @@ export default function App() {
                     </thead>
                     <tbody className={`divide-y text-xs ${isNight ? 'divide-white/8' : 'divide-black/6'}`}>
                       {rankedAiTools.map((ai, index) => {
-                        const rate = Math.round((ai.tasksCompleted / Math.max(1, ai.totalPrompts)) * 100);
                         const isTop = index === 0;
                         return (
                           <tr
@@ -1903,7 +1943,7 @@ export default function App() {
                                   ? 'bg-white/10 text-gray-200'
                                   : 'bg-[#F2F6F0] text-[#161917]'
                               }`}>
-                                {rate}%
+                                {ai.rate}%
                               </span>
                             </td>
                             <td className={`py-4 px-4 max-w-xs leading-relaxed ${primaryText}`}>
@@ -2102,7 +2142,7 @@ export default function App() {
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
-                    placeholder="Add a manual design trade-off or pivot note..."
+                    placeholder="Add a design trade-off or pivot note..."
                     value={newDecision}
                     onChange={(e) => setNewDecision(e.target.value)}
                     onKeyDown={(e) => {
